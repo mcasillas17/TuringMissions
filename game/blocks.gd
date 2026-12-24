@@ -45,6 +45,43 @@ static func drawn(center: Vector3, size: Vector3, drawing: String, meters: float
 	return box
 
 
+## A piece of wood in its own shade, so that neighbors stand apart.
+static func board(center: Vector3, size: Vector3, tint := Color.WHITE) -> MeshInstance3D:
+	var piece := drawn(center, size, "terrain/bridge-planks", 1.6)
+	piece.mesh.material.albedo_color = tint
+	return piece
+
+
+## A round slab in one drawing and shade.
+static func disc(center: Vector3, radius: float, height: float, drawing: String, tint: Color) -> MeshInstance3D:
+	var shape := CylinderMesh.new()
+	shape.top_radius = radius
+	shape.bottom_radius = radius
+	shape.height = height
+	shape.radial_segments = 40
+	shape.material = paint(drawing, 1.6)
+	shape.material.albedo_color = tint
+	var slab := MeshInstance3D.new()
+	slab.mesh = shape
+	slab.position = center
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return slab
+
+
+## A rope, one meter long until stretch() lays it.
+static func rope(thickness := 0.035) -> MeshInstance3D:
+	var line := disc(Vector3.ZERO, thickness, 1.0, "terrain/orchard-path", Color("c9a171"))
+	line.mesh.radial_segments = 6
+	return line
+
+
+## Lays a rope from one point to another, both relative to its parent.
+static func stretch(line: MeshInstance3D, from: Vector3, to: Vector3) -> void:
+	var way := to - from
+	var side := way.cross(Vector3.FORWARD if absf(way.normalized().z) < 0.9 else Vector3.RIGHT).normalized()
+	line.transform = Transform3D(Basis(side, way, side.cross(way.normalized())), (from + to) / 2.0)
+
+
 static func paint(drawing: String, meters: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = load("res://art/production/%s.png" % drawing)

@@ -8,7 +8,7 @@ signal completed
 const ROCK_SCENE := preload("res://game/rock.tscn")
 const WORLD := 1
 const ROCK_AND_WANDER_BARRIER := 16 | 32
-const CREEK_DEPTH := 0.18
+const CREEK_DEPTH := 0.25
 
 const TIP_NEAR_SHEEP := 5.0
 
@@ -109,17 +109,57 @@ func _add_sheep() -> void:
 func _build_ground() -> void:
 	var land := data.bounds.grow(Scenery.MARGIN)
 	if data.creek.has_area():
-		var top := data.creek.position.y
-		var bottom := data.creek.end.y
-		Scenery.ground(self, Rect2(land.position.x, land.position.y, land.size.x, top - land.position.y), "terrain/meadow-grass")
-		Scenery.ground(self, Rect2(land.position.x, bottom, land.size.x, land.end.y - bottom), "terrain/meadow-grass")
-		add_child(Blocks.drawn(_at(data.creek.get_center()) + Vector3.DOWN * (CREEK_DEPTH + 0.5),
-				Vector3(land.size.x, 1, data.creek.size.y), "terrain/creek-water", 4.0))
-		# Dirt bank on the far side, the only one the camera sees.
-		add_child(Blocks.drawn(Vector3(land.get_center().x, -0.26, top + 0.02), Vector3(land.size.x, 0.5, 0.06), "terrain/orchard-path", 2.0))
+		var holes := []
+		var x := land.position.x
+		for crossing in data.crossings:
+			holes.append([_creek_outline(x, crossing.position.x), CREEK_DEPTH + 0.5, "terrain/orchard-path"])
+			holes.append([_ford_outline(crossing), 0.05, "terrain/orchard-path"])
+			_edge_with_stones(crossing)
+			x = crossing.end.x
+		holes.append([_creek_outline(x, land.end.x), CREEK_DEPTH + 0.5, "terrain/orchard-path"])
+		Scenery.dug_ground(self, land, "terrain/meadow-grass", 6.0, holes)
+		add_child(Blocks.drawn(_at(data.creek.get_center()) + Vector3.DOWN * (CREEK_DEPTH + 0.1),
+				Vector3(land.size.x, 0.2, data.creek.size.y + 1.0), "terrain/creek-water", 4.0))
 	else:
 		Scenery.ground(self, land, "terrain/meadow-grass")
 	Scenery.hedge(self, data.bounds)
+
+
+## Uneven banks. They stay within a hand's width of the real edge.
+func _creek_outline(from_x: float, to_x: float) -> PackedVector2Array:
+	var far := PackedVector2Array()
+	var near := PackedVector2Array()
+	var steps := ceili((to_x - from_x) / 0.5)
+	for i in steps + 1:
+		var x := lerpf(from_x, to_x, float(i) / steps)
+		far.append(Vector2(x, data.creek.position.y + 0.1 * sin(x * 0.9) + 0.06 * sin(x * 2.3 + 1.0)))
+		near.append(Vector2(x, data.creek.end.y + 0.1 * sin(x * 0.8 + 2.0) + 0.06 * sin(x * 2.1)))
+	near.reverse()
+	return far + near
+
+
+## The dry way across runs out a little onto both banks.
+func _ford_outline(crossing: Rect2) -> PackedVector2Array:
+	var outline := PackedVector2Array([crossing.position, Vector2(crossing.position.x, crossing.end.y)])
+	for i in 11:
+		var share := i / 10.0
+		outline.append(Vector2(lerpf(crossing.position.x, crossing.end.x, share), crossing.end.y + 0.2 + 0.7 * sin(share * PI)))
+	for i in 11:
+		var share := 1.0 - i / 10.0
+		outline.append(Vector2(lerpf(crossing.position.x, crossing.end.x, share), crossing.position.y - 0.2 - 0.7 * sin(share * PI)))
+	return outline
+
+
+## Round stones hold the ford in place.
+func _edge_with_stones(crossing: Rect2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for x: float in [crossing.position.x, crossing.end.x]:
+		for i in 6:
+			var spot := Vector3(x + rng.randf_range(-0.1, 0.1), -0.06, lerpf(crossing.position.y + 0.2, crossing.end.y - 0.1, i / 5.0))
+			var stone := Scenery.prop("orchard/rock", spot, rng.randf_range(0.4, 0.65))
+			stone.flip_h = rng.randf() < 0.5
+			add_child(stone)
 
 
 ## Crossings and bridges are openings in the creek; everything between them is blocked.
@@ -134,8 +174,6 @@ func _build_openings() -> void:
 			add_child(Blocks.solid(Vector3(opening.get_center().x, 0.5, z),
 					Vector3(opening.size.x, 1, 0.2), ROCK_AND_WANDER_BARRIER))
 	_block_creek(x, data.creek.end.x)
-	for crossing in data.crossings:
-		Scenery.ground(self, crossing, "terrain/orchard-path", 3.0)
 	for i in data.bridges.size():
 		var bridge := Bridge.new()
 		bridge.size = data.bridges[i].size

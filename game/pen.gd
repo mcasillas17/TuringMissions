@@ -76,7 +76,11 @@ func _build_fences() -> void:
 		var leaf := Node3D.new()
 		leaf.position = Vector3(0, 0, s * GATE_WIDTH / 2.0)
 		leaf.rotation.y = s * deg_to_rad(100.0)
-		leaf.add_child(Blocks.drawn(Vector3(0, FENCE_HEIGHT / 2.0, -s * GATE_WIDTH / 4.0),
-				Vector3(0.1, FENCE_HEIGHT * 0.8, GATE_WIDTH / 2.0), "terrain/bridge-planks", 1.5))
+		# Uprights on two rails.
+		for i in 5:
+			leaf.add_child(Blocks.board(Vector3(0, 0.46, -s * GATE_WIDTH / 2.0 * (i + 0.5) / 5.0),
+					Vector3(0.06, 0.74 + 0.06 * (i % 2), GATE_WIDTH / 10.0 - 0.06), Color("f0d2c0") if i % 2 else Color("dcb49d")))
+		for y: float in [0.25, 0.65]:
+			leaf.add_child(Blocks.board(Vector3(0, y, -s * GATE_WIDTH / 4.0), Vector3(0.14, 0.1, GATE_WIDTH / 2.0), Color("cc9f87")))
 		_leaves.append(leaf)
 		add_child(leaf)

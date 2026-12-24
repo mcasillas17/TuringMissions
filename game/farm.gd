@@ -212,10 +212,10 @@ func _build_platform() -> void:
 			Vector3(PLATFORM.size.x, PLATFORM_HEIGHT, PLATFORM.size.y + PLATFORM_BACK), "terrain/bridge-planks", 2.0))
 	# Shaded front under a lighter lip, with posts.
 	var front := PLATFORM.end.y
-	_board_piece(Vector3(middle.x, PLATFORM_HEIGHT / 2.0 - 0.05, front + 0.01), Vector3(PLATFORM.size.x, PLATFORM_HEIGHT - 0.1, 0.02), Color("8d6a5c"))
+	add_child(Blocks.board(Vector3(middle.x, PLATFORM_HEIGHT / 2.0 - 0.05, front + 0.01), Vector3(PLATFORM.size.x, PLATFORM_HEIGHT - 0.1, 0.02), Color("8d6a5c")))
 	for i in 13:
-		_board_piece(Vector3(PLATFORM.position.x + 0.1 + i * (PLATFORM.size.x - 0.2) / 12, PLATFORM_HEIGHT / 2.0 - 0.05, front + 0.03),
-				Vector3(0.18, PLATFORM_HEIGHT - 0.1, 0.08), Color("c79a80"))
+		add_child(Blocks.board(Vector3(PLATFORM.position.x + 0.1 + i * (PLATFORM.size.x - 0.2) / 12, PLATFORM_HEIGHT / 2.0 - 0.05, front + 0.03),
+				Vector3(0.18, PLATFORM_HEIGHT - 0.1, 0.08), Color("c79a80")))
 	var wedge := PrismMesh.new()
 	wedge.left_to_right = 1.0
 	wedge.size = Vector3(RAMP.size.y, PLATFORM_HEIGHT, RAMP.size.x)
@@ -233,12 +233,6 @@ func _build_platform() -> void:
 		add_child(Blocks.solid(Vector3(x, 0.5, RAMP.get_center().y), Vector3(0.1, 1, RAMP.size.y), Scenery.WORLD))
 	for side: Vector2 in [Vector2(PLATFORM.position.x, RAMP.position.x), Vector2(RAMP.end.x, PLATFORM.end.x)]:
 		add_child(Blocks.solid(Vector3((side.x + side.y) / 2.0, 0.5, front), Vector3(side.y - side.x, 1, 0.1), Scenery.WORLD))
-
-
-func _board_piece(center: Vector3, size: Vector3, tint: Color) -> void:
-	var piece := Blocks.drawn(center, size, "terrain/bridge-planks", 2.0)
-	piece.mesh.material.albedo_color = tint
-	add_child(piece)
 
 
 ## Steel rails on wooden sleepers on a bank of gravel. Their top is level with the wheels.

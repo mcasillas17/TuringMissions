@@ -132,3 +132,29 @@ func test_bridge_waits_for_occupants(t) -> void:
 	sheep.position.z = 5.0
 	await t.seconds(0.2)
 	t.check(not bridge.lowered, "rises once clear")
+
+
+func test_button_sinks_under_the_rock(t) -> void:
+	var bridge := _bridge(t)
+	await t.seconds(0.5)
+	var raised := bridge.button.position.y
+	t.check(raised > 0.1, "stands out of the ground: %.2f" % raised)
+	var rock := _rock(t, Vector3(6, 0, 0))
+	await t.seconds(1.0)
+	t.check(bridge.button.position.y < raised - 0.08, "pressed down: %.2f" % bridge.button.position.y)
+	rock.position.x = 12.0
+	await t.seconds(1.0)
+	t.check(is_equal_approx(bridge.button.position.y, raised), "back up: %.2f" % bridge.button.position.y)
+
+
+func test_ropes_hold_the_end_of_the_deck(t) -> void:
+	var bridge := _bridge(t)
+	await t.seconds(0.2)
+	for down: bool in [false, true]:
+		if down:
+			_rock(t, Vector3(6, 0, 0))
+			await t.seconds(1.0)
+		for rope in bridge.ropes:
+			var end: Vector3 = rope.global_transform * Vector3(0, 0.5, 0)
+			var deck_end := bridge.deck.global_transform * Vector3(0, 0, bridge.size.y)
+			t.check(absf(end.y - deck_end.y) < 0.2 and absf(end.z - deck_end.z) < 0.2, "rope ends at %s, deck at %s" % [end, deck_end])

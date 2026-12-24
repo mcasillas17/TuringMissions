@@ -125,3 +125,13 @@ func test_flee_passes_barrier(t) -> void:
 		turing.position.x = sheep.position.x + 2.0
 		await t.seconds(0.1)
 	t.check(sheep.position.x < -3.0, "stopped at %f" % sheep.position.x)
+
+
+func test_leaves_the_wall_when_driven_along_it(t) -> void:
+	_wall(t, Vector3(0, 0.5, -0.5), Vector3(60, 2, 1), WORLD)
+	var sheep := _spawn(t, Vector3(0, 0, 0.42), Vector3(2, 0, 0.6))
+	for i in 20:
+		turing.position = Vector3(sheep.position.x + 2.0, 0, 0.6)
+		await t.seconds(0.1)
+	t.check(sheep.position.x < -4.0, "keeps going: %s" % sheep.position)
+	t.check(sheep.position.z > 0.9, "comes off the wall: %s" % sheep.position)

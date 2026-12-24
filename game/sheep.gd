@@ -20,6 +20,8 @@ const FLOCK_RADIUS := 6.0
 const WANDER_RADIUS := 4.0
 const WANDER_TIME := 4.0
 const LOOK_AHEAD := 1.2
+const WALL_REACH := 0.9
+const WALL_PUSH := 0.35
 const SOLID_MASK := 1 | 8  # world and rock
 const WANDER_BARRIER_LAYER := 6
 
@@ -54,6 +56,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_rng.seed = rng_seed
+	_home = global_position
 	_enter(State.GRAZE)
 
 
@@ -117,7 +120,9 @@ func _think(delta: float) -> void:
 
 
 func _enter(next: State) -> void:
-	var was_wandering := state == State.WANDER
+	# Settle down where a chase ended, not where a stroll did.
+	if state in [State.FLEE, State.STARTLED, State.SLIP]:
+		_home = global_position
 	state = next
 	_calm_time = 0.0
 	_stuck_time = 0.0
@@ -125,8 +130,6 @@ func _enter(next: State) -> void:
 	match next:
 		State.GRAZE:
 			_timer = wander_wait * _rng.randf_range(0.5, 1.5)
-			if not was_wandering:
-				_home = global_position
 		State.WANDER:
 			_timer = WANDER_TIME
 			_target = _pick_wander_target()
@@ -185,7 +188,18 @@ func _flee_direction() -> Vector3:
 		var along := dir.slide(hit.normal)
 		if along.length() > 0.2:  # head-on gives no sideways direction; SLIP handles it
 			dir = along.normalized()
-	return dir
+	return (dir + _off_the_wall() * WALL_PUSH).normalized()
+
+
+## Away from a wall or rock right beside the sheep, so it can be steered back into the open.
+func _off_the_wall() -> Vector3:
+	var push := Vector3.ZERO
+	for i in 8:
+		var hit := _cast(Vector3.RIGHT.rotated(Vector3.UP, i * PI / 4.0), WALL_REACH)
+		if hit:
+			push += hit.normal
+	push.y = 0.0
+	return push.normalized()
 
 
 ## Past Turing, to whichever side has more room.

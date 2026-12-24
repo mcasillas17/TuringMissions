@@ -32,6 +32,7 @@ static func nearest_row(dir: Vector3, current_row: int) -> int:
 func _ready() -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_make_shadow())
 	if overlay_texture:
 		_overlay = Sprite3D.new()
@@ -43,6 +44,7 @@ func _ready() -> void:
 		_overlay.billboard = billboard
 		_overlay.alpha_cut = alpha_cut
 		_overlay.modulate = overlay_color
+		_overlay.cast_shadow = cast_shadow
 		_overlay.position = Vector3(0, 0.02, 0.03)  # just in front, towards the fixed camera
 		add_child(_overlay)
 
@@ -69,6 +71,7 @@ func _make_shadow() -> Sprite3D:
 	spot.fill_to = Vector2(1.0, 0.5)
 	var shadow := Sprite3D.new()
 	shadow.texture = spot
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shadow.axis = Vector3.AXIS_Y
 	shadow.pixel_size = 1.0 / spot.get_width()
 	shadow.scale = Vector3(shadow_size.x, 1.0, shadow_size.y)

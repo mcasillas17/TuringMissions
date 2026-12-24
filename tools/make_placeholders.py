@@ -53,9 +53,9 @@ def sheep(step):
 
 
 def ribbon(_step):
-    ring = [(0.33 + 0.05 * math.cos(a), 0.17 * math.sin(a), 0.60, 0.05, "#ffffff")
-            for a in (i * math.pi / 6 for i in range(12))]
-    return ring + [(0.46, s * 0.07, 0.53, 0.065, "#ffffff") for s in (-1, 1)]
+    """A bow on the chest and one on the tail, so the color shows from every direction."""
+    bows = [(f, side * 0.10, up, 0.08, "#ffffff") for f, up in ((0.50, 0.44), (-0.54, 0.62)) for side in (-1, 1)]
+    return bows + [(0.54, 0, 0.44, 0.045, "#ffffff"), (-0.58, 0, 0.62, 0.045, "#ffffff")]
 
 
 def project(ball, row):

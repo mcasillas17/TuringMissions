@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bounds = Rect2(-20, -16, 40, 30)
+creek = Rect2(-20, -3, 40, 3)
+crossings = Array[Rect2]([Rect2(-18, -3, 5, 3)])
+bridges = Array[Rect2]([Rect2(3, -3, 2.5, 3)])
+plates = Array[Vector2]([Vector2(0, 2)])
+pen = Vector2(8, 7.5)
+rocks = Array[Vector2]([Vector2(-6, 11)])
+turing_start = Vector2(5, 12)
+sheep_positions = Array[Vector2]([Vector2(1, 7), Vector2(1, -9), Vector2(-4, -11)])
+sheep_ribbons = Array[Color]([Color(0.2, 0.5, 0.95, 1), Color(0.95, 0.4, 0.65, 1), Color(0.98, 0.8, 0.2, 1)])
+trees = Array[Vector2]([Vector2(-8, -14), Vector2(0, -14.5), Vector2(7, -13), Vector2(12, -9), Vector2(16, -13), Vector2(17, -6), Vector2(-18.5, -13), Vector2(-12, 12), Vector2(-18.5, 10.5), Vector2(18.5, 2)])

@@ -9,7 +9,7 @@ const SHEEP_SCENE := preload("res://game/sheep.tscn")
 const ROCK_SCENE := preload("res://game/rock.tscn")
 const WORLD := 1
 const ROCK_AND_WANDER_BARRIER := 16 | 32
-const CREEK_DEPTH := 0.12
+const CREEK_DEPTH := 0.18
 const TRAIT_SPREAD := 0.25
 
 const TIP_NEAR_SHEEP := 5.0
@@ -28,7 +28,7 @@ var pen: Pen
 
 func _ready() -> void:
 	_build_ground()
-	Scenery.backdrop(self, data.bounds)
+	add_child(Backdrop.new())
 	Scenery.orchard_rows(self, data.bounds)
 	_build_openings()
 	_build_pen()
@@ -125,6 +125,8 @@ func _build_ground() -> void:
 		Scenery.ground(self, Rect2(land.position.x, bottom, land.size.x, land.end.y - bottom), "terrain/meadow-grass")
 		add_child(Blocks.drawn(_at(data.creek.get_center()) + Vector3.DOWN * (CREEK_DEPTH + 0.5),
 				Vector3(land.size.x, 1, data.creek.size.y), "terrain/creek-water", 4.0))
+		# Dirt bank on the far side, the only one the camera sees.
+		add_child(Blocks.drawn(Vector3(land.get_center().x, -0.26, top + 0.02), Vector3(land.size.x, 0.5, 0.06), "terrain/orchard-path", 2.0))
 	else:
 		Scenery.ground(self, land, "terrain/meadow-grass")
 	Scenery.hedge(self, data.bounds)

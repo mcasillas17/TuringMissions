@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bankphw30bt6s"
-path="res://.godot/imported/sheep-graze-back-bow.png-6accdb10d1338bb0b0ba3a5b01db40ec.ctex"
+path.bptc="res://.godot/imported/sheep-graze-back-bow.png-6accdb10d1338bb0b0ba3a5b01db40ec.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/production/sheep/sheep-graze-back-bow.png"
-dest_files=["res://.godot/imported/sheep-graze-back-bow.png-6accdb10d1338bb0b0ba3a5b01db40ec.ctex"]
+dest_files=["res://.godot/imported/sheep-graze-back-bow.png-6accdb10d1338bb0b0ba3a5b01db40ec.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

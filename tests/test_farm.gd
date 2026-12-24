@@ -113,3 +113,53 @@ func test_farm_sheep_and_buildings(t) -> void:
 	await t.seconds(60.0)
 	for sheep in farm.sheep:
 		t.check(farm.BOUNDS.has_point(Vector2(sheep.position.x, sheep.position.z)), "sheep wandered off to %s" % sheep.position)
+
+
+func test_butterflies_fly(t) -> void:
+	var farm := _farm(t)
+	await t.seconds(0.1)
+	var butterflies := farm.find_children("*", "Butterfly", true, false)
+	t.check(butterflies.size() >= 3, "butterflies: %d" % butterflies.size())
+	var spots := butterflies.map(func(one: Butterfly) -> Vector3: return one.position)
+	await t.seconds(0.4)
+	for i in butterflies.size():
+		t.check(butterflies[i].position.distance_to(spots[i]) > 0.02, "butterfly %d flies" % i)
+
+
+## Mostly still, then a soft gust now and then, each tree in its own time.
+func test_trees_sway_gently_now_and_then(t) -> void:
+	var farm := _farm(t)
+	var trees := farm.find_children("*", "Breeze", true, false)
+	t.check(trees.size() >= 3, "trees: %d" % trees.size())
+	var still := 0
+	var looks := 0
+	var starts := {}
+	var last := trees.map(func(one: Breeze) -> float: return one.bend)
+	for tick in 60 * 40:
+		await t.physics_frame
+		for i in trees.size():
+			var bend: float = trees[i].bend
+			looks += 1
+			still += int(bend == 0.0)
+			t.check(absf(bend - last[i]) < 0.0006, "smooth: jumped %.4f" % (bend - last[i]))
+			t.check(absf(bend) < 0.02, "gentle: %.3f" % bend)
+			if bend != 0.0 and not starts.has(i):
+				starts[i] = tick
+			last[i] = bend
+	t.check(starts.size() == trees.size(), "every tree gets a gust: %d" % starts.size())
+	t.check(float(still) / looks > 0.5, "still most of the time: %.2f" % (float(still) / looks))
+	var moments := {}
+	for start: int in starts.values():
+		moments[start] = true
+	t.check(moments.size() > trees.size() / 2.0, "not in step: %s" % [starts])
+
+
+func test_pond_is_a_real_hole(t) -> void:
+	var farm := _farm(t)
+	await t.seconds(0.2)
+	t.check(farm.water.global_position.y < -0.2, "water below the grass: %.2f" % farm.water.global_position.y)
+	farm.turing.position = Farm.POND + Vector3(6, 0, 0)
+	Input.action_press("move_left")
+	await t.seconds(2.5)
+	Input.action_release("move_left")
+	t.check(farm.turing.position.x > Farm.POND.x + 2.0, "stays out of the water: %s" % farm.turing.position)

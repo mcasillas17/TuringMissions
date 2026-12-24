@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3x57smsyyymf"
-path="res://.godot/imported/sheep-graze-front-left-base.png-645c6e76e0aa0c0e953fae29041dc93d.ctex"
+path.bptc="res://.godot/imported/sheep-graze-front-left-base.png-645c6e76e0aa0c0e953fae29041dc93d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/production/sheep/sheep-graze-front-left-base.png"
-dest_files=["res://.godot/imported/sheep-graze-front-left-base.png-645c6e76e0aa0c0e953fae29041dc93d.ctex"]
+dest_files=["res://.godot/imported/sheep-graze-front-left-base.png-645c6e76e0aa0c0e953fae29041dc93d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

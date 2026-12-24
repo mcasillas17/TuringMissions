@@ -12,9 +12,6 @@ const ORCHARD_TREES := ["orchard/apple-tree-amber", "orchard/apple-tree-gold", "
 const FENCE_POST_GAP := 240.0  # between the two posts of the drawing, in pixels
 const FENCE_STEP := 0.9
 const BUSH_STEP := 1.0
-const SKY_DISTANCE := 62.0
-const SKY_HEIGHT := 25.0
-const SKY_WIDTH := SKY_HEIGHT * 3.0
 
 
 ## A standing drawing. The height goes from the ground to the top of the image.
@@ -38,6 +35,56 @@ static func ground(parent: Node3D, area: Rect2, drawing: String, meters := 6.0) 
 	parent.add_child(Blocks.drawn(Vector3(middle.x, -0.5, middle.y), Vector3(area.size.x, 1, area.size.y), drawing, meters))
 
 
+## Ground with real holes in it. Each hole is [outline as x and z, depth, drawing for its sides
+## and floor].
+static func dug_ground(parent: Node3D, area: Rect2, drawing: String, meters: float, holes: Array) -> void:
+	var land := CSGCombiner3D.new()
+	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var slab := CSGBox3D.new()
+	slab.size = Vector3(area.size.x, 1, area.size.y)
+	slab.position = Vector3(area.get_center().x, -0.5, area.get_center().y)
+	slab.material = Blocks.paint(drawing, meters)
+	land.add_child(slab)
+	for hole: Array in holes:
+		var pit := CSGPolygon3D.new()
+		pit.operation = CSGShape3D.OPERATION_SUBTRACTION
+		pit.polygon = hole[0]
+		pit.depth = hole[1] + 0.2
+		pit.rotation.x = PI / 2.0  # lies flat and extrudes upwards
+		pit.position.y = -hole[1]
+		pit.material = Blocks.paint(hole[2], 2.0)
+		land.add_child(pit)
+	parent.add_child(land)
+
+
+## Water that fills an outline around a center: shaded under the banks, light in the shallows and
+## deeper blue in the middle. It drifts slowly.
+static func water(parent: Node3D, center: Vector3, outline: PackedVector2Array) -> MeshInstance3D:
+	var rings := [[1.02, Color("6f8fa6")], [0.93, Color("c9e6e4")], [0.8, Color.WHITE], [0.35, Color("9dbfe0")], [0.0, Color("8fb2d9")]]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	for ring in rings.size() - 1:
+		for i in outline.size():
+			var a := outline[i]
+			var b := outline[(i + 1) % outline.size()]
+			for corner: Array in [[a, ring], [b, ring], [b, ring + 1], [a, ring], [b, ring + 1], [a, ring + 1]]:
+				tool.set_color(rings[corner[1]][1])
+				tool.add_vertex(Vector3(corner[0].x, 0, corner[0].y) * rings[corner[1]][0])
+	var material := Blocks.paint("terrain/creek-water", 4.0)
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var surface := MeshInstance3D.new()
+	surface.mesh = tool.commit()
+	surface.material_override = material
+	surface.position = center
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(surface)
+	surface.create_tween().set_loops().tween_property(material, "uv1_offset:x", 1.0, 40.0).from(0.0)
+	return surface
+
+
 ## Solid row of bushes just outside the playable area.
 static func hedge(parent: Node3D, bounds: Rect2) -> void:
 	var middle := bounds.get_center()
@@ -59,18 +106,6 @@ static func _hedge_side(parent: Node3D, center: Vector3, size: Vector2) -> void:
 		parent.add_child(bush)
 
 
-## Mountains and sky, far behind everything. Every other copy is flipped so the edges meet.
-static func backdrop(parent: Node3D, bounds: Rect2) -> void:
-	for i in range(-2, 3):
-		var sky := Sprite3D.new()
-		sky.texture = load(ART + "terrain/mountain-horizon.png")
-		sky.pixel_size = SKY_HEIGHT / sky.texture.get_height()
-		sky.position = Vector3(bounds.get_center().x + i * SKY_WIDTH, SKY_HEIGHT / 2.0, bounds.position.y - SKY_DISTANCE)
-		sky.flip_h = i % 2 != 0
-		sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		parent.add_child(sky)
-
-
 ## Rows of orchard trees outside the hedge, out of reach.
 static func orchard_rows(parent: Node3D, bounds: Rect2) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -79,12 +114,29 @@ static func orchard_rows(parent: Node3D, bounds: Rect2) -> void:
 		for i in 17:
 			var at := Vector3(bounds.get_center().x + (i - 8) * 6.0 + rng.randf_range(-1.2, 1.2) + row % 2 * 3.0, 0,
 					bounds.position.y - 5.0 - row * 6.5 + rng.randf_range(-1.0, 1.0))
-			parent.add_child(prop(ORCHARD_TREES[rng.randi() % 3], at, rng.randf_range(3.6, 4.6), Vector2(3.4, 1.4)))
+			var one := prop(ORCHARD_TREES[rng.randi() % 3], at, rng.randf_range(3.6, 4.6), Vector2(3.4, 1.4))
+			parent.add_child(one)
+			if row == 0:  # farther back it is too small to see
+				_breeze(one)
 
 
 static func tree(parent: Node3D, at: Vector3, drawing: String, height := 4.0) -> void:
-	parent.add_child(Blocks.solid(at + Vector3(0, 0.5, 0), Vector3(0.6, 1, 0.6), WORLD))
-	parent.add_child(prop(drawing, at, height, Vector2(3.0, 1.2)))
+	_breeze(obstacle(parent, drawing, at, height, Vector2(0.6, 0.6), Vector2(3.0, 1.2)))
+
+
+static func _breeze(tree_drawing: Sprite3D) -> void:
+	if tree_drawing.texture.resource_path.contains("jacaranda"):
+		tree_drawing.add_child(Breeze.new(tree_drawing, ART + "ambient/jacaranda-petal-turns.png", 0.22))
+	else:
+		tree_drawing.add_child(Breeze.new(tree_drawing, ART + "orchard/leaf-turns-red-gold-green.png", 0.2))
+
+
+## A drawing to walk around. The footprint is its solid width and depth.
+static func obstacle(parent: Node3D, drawing: String, at: Vector3, height: float, footprint: Vector2, shadow := Vector2.ZERO) -> Sprite3D:
+	parent.add_child(Blocks.solid(at + Vector3(0, 0.5, 0), Vector3(footprint.x, 1, footprint.y), WORLD))
+	var sprite := prop(drawing, at, height, shadow)
+	parent.add_child(sprite)
+	return sprite
 
 
 ## Solid. Runs across the screen show the drawing; runs away from the camera turn it sideways

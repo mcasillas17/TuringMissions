@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfmu7jyyrog0b"
-path="res://.godot/imported/sheep-walk-back-right-base.png-a634cd736550c6b22bbafd47a62be6af.ctex"
+path.bptc="res://.godot/imported/sheep-walk-back-right-base.png-a634cd736550c6b22bbafd47a62be6af.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/production/sheep/sheep-walk-back-right-base.png"
-dest_files=["res://.godot/imported/sheep-walk-back-right-base.png-a634cd736550c6b22bbafd47a62be6af.ctex"]
+dest_files=["res://.godot/imported/sheep-walk-back-right-base.png-a634cd736550c6b22bbafd47a62be6af.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

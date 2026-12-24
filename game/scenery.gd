@@ -12,6 +12,8 @@ const ORCHARD_TREES := ["orchard/apple-tree-amber", "orchard/apple-tree-gold", "
 const FENCE_POST_GAP := 240.0  # between the two posts of the drawing, in pixels
 const FENCE_STEP := 0.9
 const BUSH_STEP := 1.0
+## Drawings lower than this never hide Turing. Taller ones turn see-through (see SeeThrough).
+const LOW := 1.2
 
 
 ## A standing drawing. The height goes from the ground to the top of the image.
@@ -25,6 +27,8 @@ static func prop(drawing: String, at: Vector3, height: float, shadow := Vector2.
 	sprite.position = at
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if height > LOW:
+		sprite.add_to_group("cover")
 	if shadow != Vector2.ZERO:
 		sprite.add_child(DirectionalSprite.make_shadow(shadow))
 	return sprite
@@ -85,22 +89,25 @@ static func water(parent: Node3D, center: Vector3, outline: PackedVector2Array) 
 	return surface
 
 
-## Solid row of bushes just outside the playable area.
-static func hedge(parent: Node3D, bounds: Rect2) -> void:
+## Solid row of bushes just outside the playable area. Nothing grows in the gap, but it stays solid.
+static func hedge(parent: Node3D, bounds: Rect2, gap := Rect2()) -> void:
 	var middle := bounds.get_center()
 	var size := bounds.size
 	for side: float in [-1.0, 1.0]:
-		_hedge_side(parent, Vector3(middle.x + side * (size.x + EDGE) / 2.0, 0, middle.y), Vector2(EDGE, size.y + 2 * EDGE))
-		_hedge_side(parent, Vector3(middle.x, 0, middle.y + side * (size.y + EDGE) / 2.0), Vector2(size.x + 2 * EDGE, EDGE))
+		_hedge_side(parent, Vector3(middle.x + side * (size.x + EDGE) / 2.0, 0, middle.y), Vector2(EDGE, size.y + 2 * EDGE), gap)
+		_hedge_side(parent, Vector3(middle.x, 0, middle.y + side * (size.y + EDGE) / 2.0), Vector2(size.x + 2 * EDGE, EDGE), gap)
 
 
-static func _hedge_side(parent: Node3D, center: Vector3, size: Vector2) -> void:
+static func _hedge_side(parent: Node3D, center: Vector3, size: Vector2, gap: Rect2) -> void:
 	parent.add_child(Blocks.solid(center + Vector3(0, 0.5, 0), Vector3(size.x, 1, size.y), WORLD))
 	var along := Vector3.RIGHT if size.x > size.y else Vector3.BACK
 	var length := maxf(size.x, size.y)
 	var bushes := ceili(length / BUSH_STEP)
 	for i in bushes:
-		var bush := prop("orchard/hedge", center + along * ((i + 0.5) / bushes - 0.5) * length, 1.45)
+		var at := center + along * ((i + 0.5) / bushes - 0.5) * length
+		if gap.has_point(Vector2(at.x, at.z)):
+			continue
+		var bush := prop("orchard/hedge", at, 1.45)
 		bush.flip_h = i % 2 == 1
 		bush.position.z += 0.02 * (i % 2)  # neighbors overlap without flickering
 		parent.add_child(bush)
@@ -150,6 +157,7 @@ static func fence(parent: Node3D, center: Vector3, size: Vector2) -> void:
 	var pixel := length / pieces / FENCE_POST_GAP
 	for i in pieces:
 		var piece := prop("orchard/fence", center + along * ((i + 0.5) / pieces - 0.5) * length, pixel * GROUND_LINE[416])
+		piece.remove_from_group("cover")
 		if not across:
 			piece.rotation.y = PI / 2.0
 		parent.add_child(piece)
@@ -157,6 +165,7 @@ static func fence(parent: Node3D, center: Vector3, size: Vector2) -> void:
 		return
 	for i in pieces + 1:
 		var post := prop("orchard/fence", center + along * (float(i) / pieces - 0.5) * length, pixel * GROUND_LINE[416])
+		post.remove_from_group("cover")
 		post.region_enabled = true
 		post.region_rect = Rect2(50, 160, 72, 218)
 		post.offset.y = 107.0

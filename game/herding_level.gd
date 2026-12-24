@@ -43,6 +43,7 @@ func _ready() -> void:
 	_add_sheep()
 	turing.reset_physics_interpolation()
 	camera.follow(turing)
+	add_child(SeeThrough.new(turing))
 	turing.barked.connect(func(_origin: Vector3) -> void: Tip.learned["bark"] = true)
 
 

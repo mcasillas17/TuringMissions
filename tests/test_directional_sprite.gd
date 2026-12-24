@@ -77,18 +77,46 @@ func test_runs_with_drawings_where_they_exist(t) -> void:
 	t.check(sprite.texture == standing and sprite.frame == 4, "stands facing left again")
 
 
-func test_sits_after_five_seconds_then_tilts_his_head(t) -> void:
+func test_sits_after_five_seconds(t) -> void:
 	var sprite := _turing_sprite(t)
 	var standing := sprite.texture
 	sprite._process(4.9)
 	t.check(sprite.texture == standing, "still standing before five seconds")
-	sprite._process(1.0)
+	sprite._process(0.2)
+	sprite._process(0.2)
 	t.check(sprite.texture != standing and sprite.frame == 2, "sitting, drawing %d" % sprite.frame)
-	sprite._process(4.0)
-	t.check(sprite.frame == 7, "head tilted, drawing %d" % sprite.frame)
 	sprite.wake()
 	sprite._process(0.01)
 	t.check(sprite.texture == standing, "an action stands him up at once")
+
+
+## Head tilts come and go at random, with blinks and glances in between.
+func test_sitting_never_freezes(t) -> void:
+	seed(3)
+	var sprite := _turing_sprite(t)
+	sprite._process(5.1)
+	var tilts: Array[float] = []
+	var seen := {}
+	var last := -1
+	var held := 0.0
+	var longest := 0.0
+	for step in 180 * 20:
+		sprite._process(0.05)
+		seen[sprite.frame] = true
+		held = held + 0.05 if sprite.frame == last else 0.0
+		longest = maxf(longest, held)
+		if sprite.frame == 7 and last != 7:
+			tilts.append(step * 0.05)
+		if last == 7 and sprite.frame != 7:
+			t.check(sprite.frame == 6, "eases out of the tilt through drawing %d" % sprite.frame)
+		last = sprite.frame
+	t.check(tilts.size() >= 4, "tilts in three minutes: %d" % tilts.size())
+	t.check(longest < 6.0, "never stuck: %.1f s in one pose" % longest)
+	t.check(seen.has(2) and seen.has(3) and seen.has(4), "sits, blinks and glances: %s" % [seen.keys()])
+	var gaps := {}
+	for i in range(1, tilts.size()):
+		gaps[roundi(tilts[i] - tilts[i - 1])] = true
+	t.check(gaps.size() >= 3, "at random times: %s" % [gaps.keys()])
 
 
 func test_bark_opens_his_mouth_for_a_moment(t) -> void:

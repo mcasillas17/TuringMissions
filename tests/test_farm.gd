@@ -45,6 +45,7 @@ func test_walk_to_train_and_ride_to_orchard(t) -> void:
 	var farm := _farm(t)
 	await t.seconds(0.1)
 	t.check(farm.hud.tip.action == "move", "only how to move, at the cottage")
+	t.check(await _walk_to(t, farm.turing, Vector3(8.3, 0, -4.0)), "followed the path")
 	t.check(await _walk_to(t, farm.turing, farm.boarding_spot()), "reached the train from the cottage")
 	await t.seconds(0.1)
 	t.check(farm.hud.tip.action == "interact", "prompt beside the train")
@@ -163,3 +164,23 @@ func test_pond_is_a_real_hole(t) -> void:
 	await t.seconds(2.5)
 	Input.action_release("move_left")
 	t.check(farm.turing.position.x > Farm.POND.x + 2.0, "stays out of the water: %s" % farm.turing.position)
+
+
+func test_platform_is_raised_with_a_ramp(t) -> void:
+	var farm := _farm(t)
+	farm.turing.position = Vector3(8.3, 0, -4.0)
+	await t.seconds(0.1)
+	t.check(farm.turing.position.y == 0.0, "on the grass")
+	var last := 0.0
+	Input.action_press("move_up")
+	for tick in 60:
+		await t.physics_frame
+		t.check(farm.turing.position.y - last < 0.05, "walks up smoothly: %.2f" % (farm.turing.position.y - last))
+		last = farm.turing.position.y
+	Input.action_release("move_up")
+	t.check(is_equal_approx(last, Farm.PLATFORM_HEIGHT), "on the platform: %.2f" % last)
+	farm.turing.position = Vector3(4.0, 0, -4.5)
+	Input.action_press("move_up")
+	await t.seconds(1.0)
+	Input.action_release("move_up")
+	t.check(farm.turing.position.z > Farm.PLATFORM.end.y, "only the ramp leads up: %s" % farm.turing.position)

@@ -12,9 +12,12 @@ const STRIP_DRAWINGS := 6
 const PASTIME_DRAWINGS_PER_SECOND := 3.0
 const REST_DRAWINGS := 8
 const SIT_AFTER := 5.0
-const TILT_AFTER := 3.0
 const REST_DRAWING_TIME := 0.15
-const BLINK_AT := 1.6
+## Columns of the resting sheet.
+const LOWERING := 1
+const SITTING := 2
+const BLINKING := 3
+const GLANCING := 4
 const BARK_TIME := 0.3
 const DIRECTIONS := ["right", "front-right", "front", "front-left", "left", "back-left", "back", "back-right"]
 const SECTOR := PI / 4.0
@@ -48,6 +51,10 @@ var _strips := {}
 var _bows := {}
 var _rest: Texture2D
 var _bark: Texture2D
+## What he does next while sitting: pairs of drawing and seconds.
+var _poses := []
+var _pose := SITTING
+var _pose_time := 0.0
 var _bark_time := 0.0
 
 @onready var _ground_offset := offset.y
@@ -118,6 +125,9 @@ func _process(delta: float) -> void:
 	_rest_time = 0.0 if moving else _rest_time + delta
 	_bark_time -= delta
 	offset.y = _ground_offset
+	if _rest_time < SIT_AFTER:
+		_poses = [[LOWERING, REST_DRAWING_TIME], [SITTING, 1.5]]
+		_pose_time = 0.0
 	var strip: Texture2D = _strips.get((gait if moving else pastime) + DIRECTIONS[row])
 	if strip:
 		_show(strip, STRIP_DRAWINGS, 1)
@@ -128,7 +138,7 @@ func _process(delta: float) -> void:
 		frame = row
 	elif _rest and _rest_time >= SIT_AFTER:
 		_show(_rest, REST_DRAWINGS, 1)
-		frame = _rest_drawing(_rest_time - SIT_AFTER)
+		frame = _rest_drawing(delta)
 		row = 2  # he turned to the camera to sit
 	else:
 		_show(_standing, _columns, _rows)
@@ -150,13 +160,29 @@ func _stand_or_step() -> void:
 		frame_coords = Vector2i(int(_time * DRAWINGS_PER_SECOND) % hframes, row)
 
 
-## Sits down, blinks once, then tilts his head and stays that way.
-func _rest_drawing(time: float) -> int:
-	if time >= TILT_AFTER:
-		return mini(4 + int((time - TILT_AFTER) / REST_DRAWING_TIME), 7)
-	if time < REST_DRAWING_TIME:
-		return 1
-	return 3 if time >= BLINK_AT and time < BLINK_AT + REST_DRAWING_TIME else 2
+func _rest_drawing(delta: float) -> int:
+	_pose_time -= delta
+	while _pose_time <= 0.0:
+		if not _poses:
+			_poses = _next_habit()
+		var next: Array = _poses.pop_front()
+		_pose = next[0]
+		_pose_time += next[1]
+	return _pose
+
+
+## A blink, a glance or a head tilt, then he sits still for a while.
+func _next_habit() -> Array:
+	var still := [SITTING, randf_range(1.0, 4.0)]
+	match randi() % 4:
+		0:
+			return [[GLANCING, randf_range(0.8, 1.8)], still]
+		1:
+			var tilt := [[4, REST_DRAWING_TIME], [5, REST_DRAWING_TIME], [6, REST_DRAWING_TIME]]
+			var back := tilt.duplicate()
+			back.reverse()
+			return tilt + [[7, randf_range(1.2, 2.8)]] + back + [still]
+	return [[BLINKING, REST_DRAWING_TIME], still]
 
 
 func _show(sheet: Texture2D, columns: int, rows: int) -> void:

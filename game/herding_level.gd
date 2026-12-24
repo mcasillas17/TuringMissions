@@ -9,7 +9,7 @@ const SHEEP_SCENE := preload("res://game/sheep.tscn")
 const ROCK_SCENE := preload("res://game/rock.tscn")
 const WORLD := 1
 const ROCK_AND_WANDER_BARRIER := 16 | 32
-const CREEK_DEPTH := 0.5
+const CREEK_DEPTH := 0.12
 const TRAIT_SPREAD := 0.25
 
 @export var data: LevelData
@@ -27,10 +27,11 @@ var pen: Pen
 func _ready() -> void:
 	_build_ground()
 	Scenery.backdrop(self, data.bounds)
+	Scenery.orchard_rows(self, data.bounds)
 	_build_openings()
 	_build_pen()
-	for spot in data.trees:
-		Scenery.tree(self, _at(spot), Color("e08a34"))
+	for i in data.trees.size():
+		Scenery.tree(self, _at(data.trees[i]), Scenery.ORCHARD_TREES[i % Scenery.ORCHARD_TREES.size()])
 	for spot in data.rocks:
 		var rock: Rock = ROCK_SCENE.instantiate()
 		rock.position = _at(spot)
@@ -83,12 +84,12 @@ func _build_ground() -> void:
 	if data.creek.has_area():
 		var top := data.creek.position.y
 		var bottom := data.creek.end.y
-		Scenery.ground(self, Rect2(land.position.x, land.position.y, land.size.x, top - land.position.y), Scenery.GRASS)
-		Scenery.ground(self, Rect2(land.position.x, bottom, land.size.x, land.end.y - bottom), Scenery.GRASS)
-		add_child(Blocks.mesh(_at(data.creek.get_center()) + Vector3.DOWN * (CREEK_DEPTH + 0.5),
-				Vector3(land.size.x, 1, data.creek.size.y), Scenery.WATER))
+		Scenery.ground(self, Rect2(land.position.x, land.position.y, land.size.x, top - land.position.y), "terrain/meadow-grass")
+		Scenery.ground(self, Rect2(land.position.x, bottom, land.size.x, land.end.y - bottom), "terrain/meadow-grass")
+		add_child(Blocks.drawn(_at(data.creek.get_center()) + Vector3.DOWN * (CREEK_DEPTH + 0.5),
+				Vector3(land.size.x, 1, data.creek.size.y), "terrain/creek-water", 4.0))
 	else:
-		Scenery.ground(self, land, Scenery.GRASS)
+		Scenery.ground(self, land, "terrain/meadow-grass")
 	Scenery.hedge(self, data.bounds)
 
 
@@ -105,7 +106,7 @@ func _build_openings() -> void:
 					Vector3(opening.size.x, 1, 0.2), ROCK_AND_WANDER_BARRIER))
 	_block_creek(x, data.creek.end.x)
 	for crossing in data.crossings:
-		Scenery.ground(self, crossing, Scenery.DIRT)
+		Scenery.ground(self, crossing, "terrain/orchard-path", 3.0)
 	for i in data.bridges.size():
 		var bridge := Bridge.new()
 		bridge.size = data.bridges[i].size

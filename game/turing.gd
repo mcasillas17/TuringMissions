@@ -37,6 +37,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_sprite.face(velocity)
 	_sprite.moving = velocity.length() > 0.1
+	if held_rock:
+		_sprite.wake()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,6 +73,7 @@ func bark() -> void:
 	if not can_control or _bark_wait > 0.0:
 		return
 	_bark_wait = BARK_COOLDOWN
+	_sprite.bark()
 	_show_ring()
 	barked.emit(global_position)
 

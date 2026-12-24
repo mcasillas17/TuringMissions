@@ -32,9 +32,10 @@ var _boarding := false
 
 
 func _ready() -> void:
-	Scenery.ground(self, BOUNDS.grow(Scenery.MARGIN), Scenery.GRASS)
+	Scenery.ground(self, BOUNDS.grow(Scenery.MARGIN), "terrain/farm-meadow", 5.0)
 	Scenery.hedge(self, BOUNDS)
 	Scenery.backdrop(self, BOUNDS)
+	Scenery.orchard_rows(self, Rect2(BOUNDS.position - Vector2(0, 12), BOUNDS.size))
 	_build_cottage()
 	_build_yard()
 	_build_pasture()
@@ -77,41 +78,31 @@ func _board() -> void:
 
 
 func _build_cottage() -> void:
-	var walls := Vector3(6, 2.4, 4)
-	add_child(Blocks.solid(COTTAGE + Vector3(0, 0.5, 0), Vector3(walls.x, 1, walls.z), Scenery.WORLD))
-	add_child(Blocks.mesh(COTTAGE + Vector3(0, walls.y / 2, 0), walls, Color("f5e3c0")))
-	var roof := PrismMesh.new()
-	roof.size = Vector3(5.2, 1.8, 7)
-	var tiles := Blocks.colored(roof, COTTAGE + Vector3(0, walls.y + 0.9, 0), Color("c8643a"))
-	tiles.rotation.y = PI / 2.0
-	add_child(tiles)
-	var front := COTTAGE.z + walls.z / 2 + 0.03
-	add_child(Blocks.mesh(Vector3(COTTAGE.x, 0.9, front), Vector3(1.0, 1.8, 0.08), Color("3f7f86")))
-	for side: float in [-1.9, 1.9]:
-		add_child(Blocks.mesh(Vector3(COTTAGE.x + side, 1.4, front), Vector3(1.0, 0.9, 0.08), Color("ffd98a")))
-	# Mailbox
+	add_child(Blocks.solid(COTTAGE + Vector3(0, 0.5, 0), Vector3(6, 1, 4), Scenery.WORLD))
+	add_child(Scenery.prop("farm/cottage", COTTAGE + Vector3(0, 0, 1.9), 5.8, Vector2(7.5, 2.0)))
 	var box := COTTAGE + Vector3(3.8, 0, 4.8)
 	add_child(Blocks.solid(box + Vector3(0, 0.5, 0), Vector3(0.3, 1, 0.3), Scenery.WORLD))
-	add_child(Blocks.mesh(box + Vector3(0, 0.45, 0), Vector3(0.12, 0.9, 0.12), Scenery.WOOD))
-	add_child(Blocks.mesh(box + Vector3(0, 1.0, 0), Vector3(0.35, 0.3, 0.55), Color("4f7fb5")))
+	add_child(Scenery.prop("farm/mailbox", box, 1.5, Vector2(0.9, 0.5)))
 
 
 func _build_yard() -> void:
-	Scenery.tree(self, TREE, Color("9a78c8"))  # jacaranda
-	# Swing, hanging from a beam beside the tree
-	var swing := TREE + Vector3(2.2, 0, 0)
+	Scenery.tree(self, TREE, "farm/jacaranda", 4.6)
+	var swing := TREE + Vector3(2.6, 0, 0)
 	for x: float in [-0.8, 0.8]:
 		add_child(Blocks.solid(swing + Vector3(x, 0.5, 0), Vector3(0.2, 1, 0.2), Scenery.WORLD))
-		add_child(Blocks.mesh(swing + Vector3(x, 1.0, 0), Vector3(0.14, 2.0, 0.14), Scenery.WOOD))
-		add_child(Blocks.mesh(swing + Vector3(x * 0.45, 1.25, 0), Vector3(0.03, 1.5, 0.03), Color("e8dcc0")))
-	add_child(Blocks.mesh(swing + Vector3(0, 2.0, 0), Vector3(1.9, 0.14, 0.14), Scenery.WOOD))
-	add_child(Blocks.mesh(swing + Vector3(0, 0.5, 0), Vector3(0.9, 0.08, 0.3), Scenery.WOOD))
+	add_child(Scenery.prop("farm/swing", swing, 2.6, Vector2(2.2, 0.8)))
 	# Pond
 	var water := CylinderMesh.new()
 	water.top_radius = 2.4
 	water.bottom_radius = 2.4
 	water.height = 0.04
-	add_child(Blocks.colored(water, POND + Vector3(0, 0.02, 0), Scenery.WATER))
+	var surface := Blocks.drawn(POND + Vector3(0, 0.02, 0), Vector3.ONE, "terrain/creek-water", 4.0)
+	water.material = surface.mesh.material
+	surface.mesh = water
+	add_child(surface)
+	add_child(Scenery.prop("farm/waterlilies", POND + Vector3(0.6, 0, 0.4), 1.6))
+	for reeds: Vector3 in [Vector3(-2.0, 0, -1.2), Vector3(-1.2, 0, -2.0), Vector3(2.1, 0, -0.9)]:
+		add_child(Scenery.prop("farm/reeds", POND + reeds, 1.5))
 	var edge := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	shape.shape = CylinderShape3D.new()
@@ -140,9 +131,11 @@ func _build_pasture() -> void:
 
 
 func _build_station() -> void:
-	add_child(Blocks.mesh(Vector3(PLATFORM.get_center().x, 0.01, PLATFORM.get_center().y),
-			Vector3(PLATFORM.size.x, 0.03, PLATFORM.size.y), Color("c9b79c")))
+	add_child(Blocks.drawn(Vector3(PLATFORM.get_center().x, 0.0, PLATFORM.get_center().y),
+			Vector3(PLATFORM.size.x, 0.06, PLATFORM.size.y), "terrain/bridge-planks", 2.0))
+	add_child(Scenery.prop("farm/station", Vector3(18.5, 0, -13), 5.6, Vector2(7.0, 2.0)))
+	add_child(Scenery.prop("farm/barn", Vector3(-3.5, 0, -15), 6.5, Vector2(8.0, 2.0)))
 	for z: float in [-0.7, 0.7]:
 		add_child(Blocks.mesh(Vector3(0, 0.05, TRAIN.z + z), Vector3(160, 0.1, 0.12), Color("6a6673")))
 	for i in 81:
-		add_child(Blocks.mesh(Vector3(i * 2 - 80, 0.02, TRAIN.z), Vector3(0.4, 0.06, 2.2), Color("7a5236")))
+		add_child(Blocks.drawn(Vector3(i * 2 - 80, 0.02, TRAIN.z), Vector3(0.4, 0.06, 2.2), "terrain/bridge-planks", 2.0))

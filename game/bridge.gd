@@ -30,15 +30,16 @@ func _ready() -> void:
 	add_child(_occupied)
 	_plate = Blocks.area(plate_offset + Vector3(0, 0.5, 0), Vector3(PLATE_RADIUS, 1, PLATE_RADIUS), ROCK)
 	add_child(_plate)
-	var disc := CylinderMesh.new()
-	disc.top_radius = PLATE_RADIUS * 1.3
-	disc.bottom_radius = PLATE_RADIUS * 1.4
-	disc.height = 0.08
-	add_child(Blocks.colored(disc, plate_offset + Vector3(0, 0.03, 0), Color("b8743c")))
+	# Drawn at an angle, so lay it flat and stretch it back into a circle.
+	var disc := Scenery.prop("orchard/pressure-plate", plate_offset + Vector3(0, 0.03, 0), 2.4)
+	disc.offset.y = 83.0  # centers the disc, which sits low in its image
+	disc.rotation.x = -PI / 2.0
+	disc.scale.y = 1.6
+	add_child(disc)
 	_hinge = Node3D.new()
 	_hinge.position.z = -size.y / 2.0
 	_hinge.rotation.x = -RAISED_ANGLE
-	_hinge.add_child(Blocks.mesh(Vector3(0, -0.06, size.y / 2.0), Vector3(size.x, 0.12, size.y), Color("a9703f")))
+	_hinge.add_child(Blocks.drawn(Vector3(0, -0.06, size.y / 2.0), Vector3(size.x, 0.12, size.y), "terrain/bridge-planks", 2.5))
 	add_child(_hinge)
 
 

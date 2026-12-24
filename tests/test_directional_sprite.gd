@@ -47,3 +47,58 @@ func test_turnaround_sheet_has_one_drawing_per_direction(t) -> void:
 	sprite.moving = false
 	sprite._process(0.1)
 	t.check(sprite.offset.y == 198.0, "paws back on the ground")
+
+
+func _turing_sprite(t) -> DirectionalSprite:
+	var turing: Turing = load("res://game/turing.tscn").instantiate()
+	t.add(turing)
+	turing.set_physics_process(false)
+	var sprite: DirectionalSprite = turing.get_node("Sprite")
+	sprite.set_process(false)
+	return sprite
+
+
+func test_runs_with_drawings_where_they_exist(t) -> void:
+	var sprite := _turing_sprite(t)
+	var standing := sprite.texture
+	sprite.face(Vector3.RIGHT)
+	sprite.moving = true
+	var seen := {}
+	for i in 12:
+		sprite._process(1.0 / 12.0)
+		seen[sprite.frame] = true
+	t.check(sprite.texture != standing and sprite.hframes == 6, "uses the run drawings")
+	t.check(seen.size() == 6, "all six drawings play: %s" % [seen.keys()])
+	sprite.face(Vector3.LEFT)
+	sprite._process(0.01)
+	t.check(sprite.texture.resource_path.ends_with("run-left.png"), "never mirrored: %s" % sprite.texture.resource_path)
+	sprite.moving = false
+	sprite._process(0.01)
+	t.check(sprite.texture == standing and sprite.frame == 4, "stands facing left again")
+
+
+func test_sits_after_five_seconds_then_tilts_his_head(t) -> void:
+	var sprite := _turing_sprite(t)
+	var standing := sprite.texture
+	sprite._process(4.9)
+	t.check(sprite.texture == standing, "still standing before five seconds")
+	sprite._process(1.0)
+	t.check(sprite.texture != standing and sprite.frame == 2, "sitting, drawing %d" % sprite.frame)
+	sprite._process(4.0)
+	t.check(sprite.frame == 7, "head tilted, drawing %d" % sprite.frame)
+	sprite.wake()
+	sprite._process(0.01)
+	t.check(sprite.texture == standing, "an action stands him up at once")
+
+
+func test_bark_opens_his_mouth_for_a_moment(t) -> void:
+	var sprite := _turing_sprite(t)
+	var standing := sprite.texture
+	sprite.face(Vector3.LEFT)
+	sprite._process(20.0)  # sitting
+	sprite.face(Vector3.LEFT)
+	sprite.bark()
+	sprite._process(0.1)
+	t.check(sprite.texture.resource_path.ends_with("-bark.png") and sprite.frame == 4, "barks to the left")
+	sprite._process(0.5)
+	t.check(sprite.texture == standing, "then stands, not sits")

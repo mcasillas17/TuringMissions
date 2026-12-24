@@ -37,6 +37,19 @@ static func colored(shape: PrimitiveMesh, center: Vector3, color: Color) -> Mesh
 	return instance
 
 
+## A box covered in a drawing that repeats every few meters.
+static func drawn(center: Vector3, size: Vector3, drawing: String, meters: float) -> MeshInstance3D:
+	var box := mesh(center, size, Color.WHITE)
+	var material: StandardMaterial3D = box.mesh.material
+	material.albedo_texture = load("res://art/production/%s.png" % drawing)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	material.uv1_triplanar = true
+	material.uv1_scale = Vector3.ONE / meters
+	box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return box
+
+
 static func _box_shape(size: Vector3) -> CollisionShape3D:
 	var box := BoxShape3D.new()
 	box.size = size

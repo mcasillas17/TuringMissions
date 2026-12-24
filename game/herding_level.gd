@@ -12,6 +12,8 @@ const ROCK_AND_WANDER_BARRIER := 16 | 32
 const CREEK_DEPTH := 0.12
 const TRAIT_SPREAD := 0.25
 
+const TIP_NEAR_SHEEP := 5.0
+
 @export var data: LevelData
 
 var sheep: Array[Sheep] = []
@@ -41,6 +43,41 @@ func _ready() -> void:
 	_add_sheep()
 	turing.reset_physics_interpolation()
 	camera.follow(turing)
+	turing.barked.connect(func(_origin: Vector3) -> void: Tip.learned["bark"] = true)
+
+
+func _process(_delta: float) -> void:
+	if turing.held_rock:
+		Tip.learned["grab"] = true
+	if turing.velocity.length() > 0.1:
+		Tip.learned["move"] = true
+	_show_tip()
+
+
+## Only what Turing can do right here, and only until the player has done it once.
+func _show_tip() -> void:
+	var rock := _nearest(rocks, Turing.GRAB_RANGE)
+	var one := _nearest(sheep, TIP_NEAR_SHEEP)
+	if not turing.can_control:
+		hud.tip.hush()
+	elif rock and not Tip.learned.has("grab"):
+		hud.tip.say("grab", rock, 1.4)
+	elif one and not Tip.learned.has("bark"):
+		hud.tip.say("bark", turing, 1.5)
+	elif not Tip.learned.has("move"):
+		hud.tip.say("move", turing, 1.5)
+	else:
+		hud.tip.hush()
+
+
+func _nearest(things: Array, reach: float) -> Node3D:
+	var found: Node3D = null
+	for thing: Node3D in things:
+		var distance := thing.position.distance_to(turing.position)
+		if distance <= reach:
+			reach = distance
+			found = thing
+	return found
 
 
 func restart() -> void:

@@ -8,7 +8,8 @@ extends Sprite3D
 const DRAWINGS_PER_SECOND := 12.0
 const HOPS_PER_SECOND := 4.0
 const HOP_HEIGHT := 0.12
-const RUN_DRAWINGS := 6
+const STRIP_DRAWINGS := 6
+const PASTIME_DRAWINGS_PER_SECOND := 3.0
 const REST_DRAWINGS := 8
 const SIT_AFTER := 5.0
 const TILT_AFTER := 3.0
@@ -24,17 +25,27 @@ const BORDER_MARGIN := deg_to_rad(8.0)
 @export var overlay_texture: Texture2D
 @export var overlay_color := Color.WHITE
 
-## Start of the paths to "-run-<direction>.png" strips, "-bark.png" and "-idle-sit-tilt.png", all on one ground
-## line with the standing sheet. New strips are picked up by name.
+## Start of the paths to the "-<action>-<direction>.png" strips, all on one ground line with the
+## standing sheet. New strips are picked up by name.
 @export var strips := ""
+@export var actions: Array[String] = ["run"]
+## Endings of the strips when the overlay has its own, such as "-base" and "-bow".
+@export var strip_ending := ""
+@export var overlay_ending := ""
 
+## Which strip plays while moving.
+var gait := "run"
+## Strip that plays while standing still, or none.
+var pastime := ""
 var moving := false
 var row := 2
 
 var _time := 0.0
 var _rest_time := 0.0
 var _overlay: Sprite3D
-var _runs: Array[Texture2D] = []
+var _strips := {}
+## Overlay for each sheet.
+var _bows := {}
 var _rest: Texture2D
 var _bark: Texture2D
 var _bark_time := 0.0
@@ -63,11 +74,16 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(make_shadow(shadow_size))
 	if strips:
-		for direction: String in DIRECTIONS:
-			_runs.append(_load_strip("-run-%s.png" % direction))
+		for action in actions:
+			for direction: String in DIRECTIONS:
+				var path := "-%s-%s" % [action, direction]
+				_strips[action + direction] = _load_strip(path + strip_ending + ".png")
+				if overlay_ending:
+					_bows[_strips[action + direction]] = _load_strip(path + overlay_ending + ".png")
 		_rest = _load_strip("-idle-sit-tilt.png")
 		_bark = _load_strip("-bark.png")
 	if overlay_texture:
+		_bows[texture] = overlay_texture
 		_overlay = Sprite3D.new()
 		_overlay.texture = overlay_texture
 		_overlay.hframes = hframes
@@ -102,9 +118,11 @@ func _process(delta: float) -> void:
 	_rest_time = 0.0 if moving else _rest_time + delta
 	_bark_time -= delta
 	offset.y = _ground_offset
-	if moving and _runs and _runs[row]:
-		_show(_runs[row], RUN_DRAWINGS, 1)
-		frame = int(_time * DRAWINGS_PER_SECOND) % RUN_DRAWINGS
+	var strip: Texture2D = _strips.get((gait if moving else pastime) + DIRECTIONS[row])
+	if strip:
+		_show(strip, STRIP_DRAWINGS, 1)
+		var speed := DRAWINGS_PER_SECOND if moving else PASTIME_DRAWINGS_PER_SECOND
+		frame = int((_time if moving else _rest_time) * speed) % STRIP_DRAWINGS
 	elif _bark and _bark_time > 0.0 and not moving:
 		_show(_bark, 4, 2)
 		frame = row
@@ -116,6 +134,10 @@ func _process(delta: float) -> void:
 		_show(_standing, _columns, _rows)
 		_stand_or_step()
 	if _overlay:
+		if _overlay.texture != _bows[texture]:
+			_overlay.texture = _bows[texture]
+			_overlay.hframes = hframes
+			_overlay.vframes = vframes
 		_overlay.frame = frame
 		_overlay.offset = offset
 

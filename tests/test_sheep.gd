@@ -147,3 +147,19 @@ func test_escapes_corner_while_turing_keeps_barking(t) -> void:
 		await t.seconds(0.65)
 		farthest = maxf(farthest, sheep.position.length())
 	t.check(farthest > 2.0, "pinned, got only %.2f m away" % farthest)
+
+
+func test_grazes_walks_and_runs_with_its_own_drawings(t) -> void:
+	var sheep := _spawn(t, Vector3.ZERO, Vector3(30, 0, 0))
+	var sprite: DirectionalSprite = sheep.get_node("Sprite")
+	await t.seconds(0.2)
+	t.check("sheep-graze-" in sprite.texture.resource_path, "grazing: %s" % sprite.texture.resource_path)
+	sheep._enter(Sheep.State.WANDER)
+	await t.seconds(0.3)
+	t.check("sheep-walk-" in sprite.texture.resource_path, "strolling: %s" % sprite.texture.resource_path)
+	turing.position = sheep.position + Vector3(2, 0, 0)
+	await t.seconds(0.3)
+	t.check("sheep-run-" in sprite.texture.resource_path, "fleeing: %s" % sprite.texture.resource_path)
+	var bow: Sprite3D = sprite._overlay
+	t.check(bow.texture.resource_path == sprite.texture.resource_path.replace("-base", "-bow"), "bow matches: %s" % bow.texture.resource_path)
+	t.check(bow.frame == sprite.frame and bow.hframes == sprite.hframes, "bow in step")

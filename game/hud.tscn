@@ -1,48 +1,45 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/hud.gd" id="1"]
+[ext_resource type="Script" path="res://game/paw_cursor.gd" id="3"]
+[ext_resource type="Texture2D" path="res://art/production/ui/celebrate.png" id="5"]
+[ext_resource type="Texture2D" path="res://art/production/ui/confetti.png" id="6"]
 
-[sub_resource type="StyleBoxFlat" id="paper"]
-bg_color = Color(0.98, 0.94, 0.85, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.17, 0.14, 0.19, 1)
-content_margin_left = 40.0
-content_margin_top = 28.0
-content_margin_right = 40.0
-content_margin_bottom = 28.0
-
-[sub_resource type="LabelSettings" id="large"]
-font_size = 34
-font_color = Color(0.17, 0.14, 0.19, 1)
-outline_size = 8
-outline_color = Color(0.98, 0.94, 0.85, 1)
-
-[sub_resource type="LabelSettings" id="small"]
-font_size = 18
-font_color = Color(0.17, 0.14, 0.19, 1)
-outline_size = 6
-outline_color = Color(0.98, 0.94, 0.85, 1)
+[sub_resource type="CanvasItemMaterial" id="flakes"]
+particles_animation = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 1
+particles_anim_loop = false
 
 [node name="Hud" type="CanvasLayer"]
 process_mode = 3
 script = ExtResource("1")
 
-[node name="Counter" type="Label" parent="."]
-offset_left = 28.0
-offset_top = 20.0
-label_settings = SubResource("large")
+[node name="Counter" type="HBoxContainer" parent="."]
+offset_left = 24.0
+offset_top = 16.0
 
-[node name="Controls" type="Label" parent="."]
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = -48.0
-grow_vertical = 0
-text = "Move: WASD / stick   Bark: B / east button   Grab: F / west button"
-label_settings = SubResource("small")
+[node name="Confetti" type="CPUParticles2D" parent="."]
+texture_filter = 4
+material = SubResource("flakes")
+emitting = false
+amount = 36
+lifetime = 5.0
+preprocess = 1.0
+texture = ExtResource("6")
+emission_shape = 3
+emission_rect_extents = Vector2(700, 10)
+direction = Vector2(0, 1)
+spread = 25.0
+gravity = Vector2(0, 40)
+initial_velocity_min = 60.0
+initial_velocity_max = 120.0
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+angle_max = 360.0
+scale_amount_min = 0.12
+scale_amount_max = 0.2
+anim_offset_max = 1.0
 
 [node name="Panel" type="PanelContainer" parent="."]
 visible = false
@@ -52,25 +49,39 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("paper")
 
 [node name="Box" type="VBoxContainer" parent="Panel"]
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
+
+[node name="Celebrate" type="TextureRect" parent="Panel/Box"]
+visible = false
+texture_filter = 4
+custom_minimum_size = Vector2(330, 220)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="Panel/Box"]
 horizontal_alignment = 1
-label_settings = SubResource("large")
+theme_override_font_sizes/font_size = 40
 
 [node name="Main" type="Button" parent="Panel/Box"]
-custom_minimum_size = Vector2(240, 52)
-theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(290, 68)
+size_flags_horizontal = 4
 
 [node name="Restart" type="Button" parent="Panel/Box"]
-custom_minimum_size = Vector2(240, 52)
-theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(290, 68)
+size_flags_horizontal = 4
 text = "Restart"
 
 [node name="Farm" type="Button" parent="Panel/Box"]
-custom_minimum_size = Vector2(240, 52)
-theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(290, 68)
+size_flags_horizontal = 4
 text = "Return to farm"
+
+[node name="Controls" type="HBoxContainer" parent="Panel/Box"]
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="PawCursor" type="TextureRect" parent="."]
+script = ExtResource("3")

@@ -41,14 +41,16 @@ func _press_interact() -> void:
 
 
 func test_walk_to_train_and_ride_to_orchard(t) -> void:
+	Tip.learned.clear()
 	var farm := _farm(t)
-	t.check(not farm.prompt.visible, "no prompt at the cottage")
+	await t.seconds(0.1)
+	t.check(farm.hud.tip.action == "move", "only how to move, at the cottage")
 	t.check(await _walk_to(t, farm.turing, farm.boarding_spot()), "reached the train from the cottage")
 	await t.seconds(0.1)
-	t.check(farm.prompt.visible, "prompt beside the train")
+	t.check(farm.hud.tip.action == "interact", "prompt beside the train")
 	_press_interact()
 	await t.seconds(0.2)
-	t.check(not farm.turing.can_control and not farm.prompt.visible, "boarding takes over")
+	t.check(not farm.turing.can_control and not farm.hud.tip.visible, "boarding takes over")
 	await t.seconds(5.0)
 	t.check(t.current_scene is HerdingLevel, "arrived at %s" % t.current_scene)
 	t.check(not Fade.busy and Fade.darkness() == 0.0, "faded back in")
@@ -79,7 +81,7 @@ func test_farm_pause_has_no_mission_buttons(t) -> void:
 	farm.hud.pause()
 	t.check(farm.hud.panel.visible and farm.hud.main_button.has_focus(), "pause works here too")
 	t.check(not farm.hud.restart_button.visible and not farm.hud.farm_button.visible, "nothing to restart or leave")
-	t.check(not farm.hud.counter.visible, "no sheep counter")
+	t.check(farm.hud.counter.get_child_count() == 0, "no sheep counter")
 
 
 func test_fade_goes_dark_then_clears_and_ignores_a_second_request(t) -> void:

@@ -27,3 +27,7 @@ hframes = 4
 vframes = 2
 script = ExtResource("2")
 overlay_texture = ExtResource("4")
+strips = "res://art/production/sheep/sheep"
+actions = Array[String](["walk", "run", "graze"])
+strip_ending = "-base"
+overlay_ending = "-bow"

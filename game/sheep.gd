@@ -9,6 +9,7 @@ const FLEE_RADIUS := 3.5
 const HEARING_RADIUS := 7.0
 const FLEE_SPEED := 3.5
 const STARTLED_SPEED := 5.0
+const RUN_ABOVE := 2.0
 const STARTLED_TIME := 1.5
 const CALM_DOWN_TIME := 0.5
 const STUCK_TIME := 0.75
@@ -84,6 +85,8 @@ func _physics_process(delta: float) -> void:
 		_facing = -_away_from_turing()
 	_sprite.face(_facing)
 	_sprite.moving = velocity.length() > 0.1
+	_sprite.gait = "run" if velocity.length() > RUN_ABOVE else "walk"
+	_sprite.pastime = "graze" if state in [State.GRAZE, State.PENNED] else ""
 
 
 func _think(delta: float) -> void:

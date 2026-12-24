@@ -27,7 +27,6 @@ var _boarding := false
 @onready var turing: Turing = $Turing
 @onready var camera: FollowCamera = $FollowCamera
 @onready var hud: Hud = $Hud
-@onready var prompt: Label3D = $Prompt
 @onready var _train: Train = $Train
 
 
@@ -44,11 +43,17 @@ func _ready() -> void:
 	arriving_by_train = false
 	turing.reset_physics_interpolation()
 	camera.follow(turing)
-	hud.controls.text = "Move: WASD / stick   Bark: B / east button   Ride: E / south button"
 
 
 func _process(_delta: float) -> void:
-	prompt.visible = _can_board()
+	if turing.velocity.length() > 0.1:
+		Tip.learned["move"] = true
+	if _can_board():
+		hud.tip.say("interact", turing, 1.5)
+	elif not Tip.learned.has("move"):
+		hud.tip.say("move", turing, 1.5)
+	else:
+		hud.tip.hush()
 
 
 func _unhandled_input(event: InputEvent) -> void:

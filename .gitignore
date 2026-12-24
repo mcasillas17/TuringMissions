@@ -1,0 +1,6 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Concept art and prototypes: large, inspiration only, kept locally
+references/

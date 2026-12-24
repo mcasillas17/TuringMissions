@@ -1,15 +1,19 @@
 class_name Turing
 extends CharacterBody3D
-## The player: moves relative to the screen and barks.
+## The player: moves relative to the screen, barks and drags rocks.
 
 signal barked(origin: Vector3)
 
 const SPEED := 5.0
+const DRAG_SPEED := 2.0
+const GRAB_RANGE := 1.5
+const LOSE_GRIP_RANGE := 2.2
 const BARK_RADIUS := 7.0
 const BARK_COOLDOWN := 0.6
 const BARK_RING_TIME := 0.4
 
 var can_control := true
+var held_rock: Rock
 
 var _bark_wait := 0.0
 var _ring_tween: Tween
@@ -23,7 +27,13 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if can_control:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = Vector3(input.x, 0.0, input.y) * SPEED
+	elif held_rock:
+		_release()
+	velocity = Vector3(input.x, 0.0, input.y) * (DRAG_SPEED if held_rock else SPEED)
+	if held_rock:
+		velocity = held_rock.drag(velocity)
+		if global_position.distance_to(held_rock.global_position) > LOSE_GRIP_RANGE:
+			_release()
 	move_and_slide()
 	_sprite.face(velocity)
 	_sprite.moving = velocity.length() > 0.1
@@ -32,6 +42,29 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("bark") and not event.is_echo():
 		bark()
+	elif event.is_action_pressed("grab") and not event.is_echo():
+		toggle_grab()
+
+
+func toggle_grab() -> void:
+	if held_rock:
+		_release()
+		return
+	if not can_control:
+		return
+	var nearest := GRAB_RANGE
+	for rock: Rock in get_tree().get_nodes_in_group("rocks"):
+		var distance := global_position.distance_to(rock.global_position)
+		if distance <= nearest:
+			nearest = distance
+			held_rock = rock
+	if held_rock:
+		add_collision_exception_with(held_rock)
+
+
+func _release() -> void:
+	remove_collision_exception_with(held_rock)
+	held_rock = null
 
 
 func bark() -> void:

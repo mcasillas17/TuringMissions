@@ -5,12 +5,10 @@ extends Node3D
 signal progress(total: int, goal: int)
 signal completed
 
-const SHEEP_SCENE := preload("res://game/sheep.tscn")
 const ROCK_SCENE := preload("res://game/rock.tscn")
 const WORLD := 1
 const ROCK_AND_WANDER_BARRIER := 16 | 32
 const CREEK_DEPTH := 0.18
-const TRAIT_SPREAD := 0.25
 
 const TIP_NEAR_SHEEP := 5.0
 
@@ -96,25 +94,16 @@ func _on_sheep_secured(total: int) -> void:
 	if total == sheep.size():
 		pen.close_gate()
 		turing.can_control = false
+		Progress.finish(data.resource_path)
 		completed.emit()
 
 
 func _add_sheep() -> void:
 	for i in data.sheep_positions.size():
-		var one: Sheep = SHEEP_SCENE.instantiate()
-		var rng := RandomNumberGenerator.new()
-		rng.seed = i
-		one.rng_seed = i
-		one.wander_speed *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
-		one.wander_wait *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
-		one.flock_pull *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
-		one.ribbon_color = data.sheep_ribbons[i]
+		var one := Sheep.from_level(data, i)
 		one.position = _at(data.sheep_positions[i])
-		one.turing = turing
-		one.flock = sheep  # shared, so every sheep sees the whole flock
-		sheep.append(one)
+		one.join(sheep, turing)
 		add_child(one)
-		turing.barked.connect(one.hear_bark)
 
 
 func _build_ground() -> void:

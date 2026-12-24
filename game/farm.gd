@@ -4,7 +4,6 @@ extends Node3D
 
 const SCENE_PATH := "res://game/farm.tscn"
 const ORCHARD_PATH := "res://game/herding_level.tscn"
-const SHEEP_SCENE := preload("res://game/sheep.tscn")
 const BOUNDS := Rect2(-20, -8, 40, 17)
 const COTTAGE := Vector3(-12, 0, -5)
 const WAKE_SPOT := Vector3(-12, 0, -1)
@@ -16,7 +15,12 @@ const PATH_WIDTH := 1.3
 const PATH_DEPTH := 0.1
 const BED := Rect2(-1.2, 5.2, 4.4, 2.8)
 const BED_HEIGHT := 0.35
-const PASTURE := Rect2(4, 1, 10, 6)
+const PASTURE := Rect2(4.2, 0, 10.6, 8.2)
+## Middle of the opening on the side of the path.
+const GATE_X := 9.0
+const GATE_WIDTH := 2.2
+## Only sheep bump into this, so Turing can visit them.
+const SHEEP_BARRIER := 64
 ## Where the carriage door meets the top of the near rail.
 const TRAIN := Vector3(8, 0.42, -10.2)
 const GAUGE := 1.4
@@ -175,21 +179,24 @@ func _path_outline() -> PackedVector2Array:
 	return one_side + other_side
 
 
+## Everyone rescued so far lives here.
 func _build_pasture() -> void:
 	var middle := Vector3(PASTURE.get_center().x, 0, PASTURE.get_center().y)
 	for side: float in [-1.0, 1.0]:
-		Scenery.fence(self, middle + Vector3(0, 0, side * PASTURE.size.y / 2), Vector2(PASTURE.size.x, 0.2))
 		Scenery.fence(self, middle + Vector3(side * PASTURE.size.x / 2, 0, 0), Vector2(0.2, PASTURE.size.y))
-	for i in 2:
-		var one: Sheep = SHEEP_SCENE.instantiate()
-		one.position = middle + Vector3(i * 3 - 1.5, 0, 0)
-		one.rng_seed = i
-		one.turing = turing
-		one.flock = sheep
-		one.ribbon_color = [Color("e8573f"), Color("7fc26b")][i]
-		sheep.append(one)
-		add_child(one)
-		turing.barked.connect(one.hear_bark)
+	Scenery.fence(self, middle + Vector3(0, 0, PASTURE.size.y / 2), Vector2(PASTURE.size.x, 0.2))
+	for piece: Vector2 in [Vector2(PASTURE.position.x, GATE_X - GATE_WIDTH / 2), Vector2(GATE_X + GATE_WIDTH / 2, PASTURE.end.x)]:
+		Scenery.fence(self, Vector3((piece.x + piece.y) / 2, 0, PASTURE.position.y), Vector2(piece.y - piece.x, 0.2))
+	add_child(Blocks.solid(Vector3(GATE_X, 0.5, PASTURE.position.y), Vector3(GATE_WIDTH, 1, 0.2), SHEEP_BARRIER))
+	add_child(Scenery.prop("orchard/gate", Vector3(GATE_X + GATE_WIDTH + 0.1, 0, PASTURE.position.y + 0.12), 1.5))
+	for path in Progress.finished:
+		var level: LevelData = load(path)
+		for i in level.sheep_positions.size():
+			var one := Sheep.from_level(level, i)
+			var place := sheep.size()
+			one.position = Vector3(PASTURE.position.x + 2.0 + place % 4 * 2.2, 0, PASTURE.position.y + 2.5 + place / 4 % 3 * 2.0)
+			one.join(sheep, turing)
+			add_child(one)
 
 
 func _build_station() -> void:

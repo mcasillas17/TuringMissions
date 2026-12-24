@@ -31,6 +31,7 @@ func seconds(s: float) -> void:
 
 
 func _run() -> void:
+	Progress.open("")  # never touch the real save
 	var args := OS.get_cmdline_user_args()
 	var filter := args[0] if args.size() > 0 else ""
 	var count := 0
@@ -63,6 +64,7 @@ func _run() -> void:
 
 func _clean_up() -> void:
 	paused = false
+	Progress.open("")
 	for action in InputMap.get_actions():
 		Input.action_release(action)
 	for node in _added:

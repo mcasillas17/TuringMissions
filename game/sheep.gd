@@ -25,6 +25,7 @@ const WALL_REACH := 0.9
 const WALL_PUSH := 0.35
 const SOLID_MASK := 1 | 8  # world and rock
 const WANDER_BARRIER_LAYER := 6
+const TRAIT_SPREAD := 0.25
 
 @export var ribbon_color := Color.WHITE
 @export var rng_seed := 0
@@ -49,6 +50,27 @@ var _home := Vector3.ZERO
 var _target := Vector3.ZERO
 
 @onready var _sprite: DirectionalSprite = $Sprite
+
+
+## The same individual every time, in its level and later on the farm.
+static func from_level(data: LevelData, index: int) -> Sheep:
+	var one: Sheep = load("res://game/sheep.tscn").instantiate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = index
+	one.rng_seed = index
+	one.wander_speed *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
+	one.wander_wait *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
+	one.flock_pull *= rng.randf_range(1.0 - TRAIT_SPREAD, 1.0 + TRAIT_SPREAD)
+	one.ribbon_color = data.sheep_ribbons[index]
+	return one
+
+
+## Joins a flock that Turing can herd. The list is shared, so every sheep sees the whole flock.
+func join(group: Array[Sheep], dog: Turing) -> void:
+	turing = dog
+	flock = group
+	group.append(self)
+	dog.barked.connect(hear_bark)
 
 
 func _enter_tree() -> void:

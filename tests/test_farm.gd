@@ -106,6 +106,7 @@ func test_cannot_pause_while_fading(t) -> void:
 
 
 func test_farm_sheep_and_buildings(t) -> void:
+	Progress.finish("res://levels/orchard_1.tres")
 	var farm := _farm(t)
 	Input.action_press("move_up")
 	await t.seconds(3.0)

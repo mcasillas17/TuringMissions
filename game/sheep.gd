@@ -123,10 +123,11 @@ func _enter(next: State) -> void:
 	# Settle down where a chase ended, not where a stroll did.
 	if state in [State.FLEE, State.STARTLED, State.SLIP]:
 		_home = global_position
+	if next != state:  # a repeated bark must not restart the escape from a corner
+		_stuck_time = 0.0
+		_stuck_from = global_position
 	state = next
 	_calm_time = 0.0
-	_stuck_time = 0.0
-	_stuck_from = global_position
 	match next:
 		State.GRAZE:
 			_timer = wander_wait * _rng.randf_range(0.5, 1.5)

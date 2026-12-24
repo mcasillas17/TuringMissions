@@ -71,6 +71,27 @@ func test_does_not_solve_itself(t) -> void:
 		t.check(signf(level.sheep[i].position.z + 1.5) == side, "sheep %d changed bank" % i)
 
 
+## Calm sheep settled right beside every opening must stay on their own side the whole time.
+func test_calm_sheep_never_stroll_through_an_opening(t) -> void:
+	var data: LevelData = load("res://levels/orchard_1.tres").duplicate()
+	data.turing_start = Vector2(18, 12)
+	data.rocks = [data.plates[0]] as Array[Vector2]  # bridge down
+	data.sheep_positions = [Vector2(7, 7.5), Vector2(-15.5, 1), Vector2(-15.5, -4), Vector2(4.25, 1), Vector2(4.25, -4)] as Array[Vector2]
+	data.sheep_ribbons = [Color.RED, Color.RED, Color.RED, Color.RED, Color.RED] as Array[Color]
+	var level := _level(t, data)
+	var strayed := {}
+	for tick in 120 * 60:
+		await t.physics_frame
+		if level.sheep[0].position.x > data.pen.x:
+			strayed["into the pen"] = true
+		for i in range(1, 5):
+			var far := data.sheep_positions[i].y < 0.0
+			if (level.sheep[i].position.z < -1.5) != far:
+				strayed["over the creek from %s" % data.sheep_positions[i]] = true
+	t.check(level.bridges[0].lowered, "bridge is down")
+	t.check(strayed.is_empty(), "strayed %s" % [strayed.keys()])
+
+
 func test_creek_blocks(t) -> void:
 	var level := _level(t)
 	for x: float in [10.0, 4.0, -8.0]:

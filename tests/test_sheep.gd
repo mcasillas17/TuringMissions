@@ -135,3 +135,15 @@ func test_leaves_the_wall_when_driven_along_it(t) -> void:
 		await t.seconds(0.1)
 	t.check(sheep.position.x < -4.0, "keeps going: %s" % sheep.position)
 	t.check(sheep.position.z > 0.9, "comes off the wall: %s" % sheep.position)
+
+
+func test_escapes_corner_while_turing_keeps_barking(t) -> void:
+	_wall(t, Vector3(1, 0.5, 0), Vector3(1, 1, 10), WORLD)
+	_wall(t, Vector3(0, 0.5, 1), Vector3(10, 1, 1), WORLD)
+	var sheep := _spawn(t, Vector3(0.1, 0, 0.1), Vector3(-1.2, 0, -1.2))
+	var farthest := 0.0
+	for bark in 8:
+		sheep.hear_bark(turing.position)
+		await t.seconds(0.65)
+		farthest = maxf(farthest, sheep.position.length())
+	t.check(farthest > 2.0, "pinned, got only %.2f m away" % farthest)

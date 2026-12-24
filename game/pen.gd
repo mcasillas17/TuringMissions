@@ -16,7 +16,6 @@ const GATE_SWING_TIME := 0.5
 const WORLD := 1
 const SHEEP := 4
 const ROCK_AND_WANDER_BARRIER := 16 | 32
-const WOOD := Color("a9703f")
 
 var closed := false
 
@@ -68,11 +67,11 @@ func _on_sheep_inside(sheep: Sheep) -> void:
 func _build_fences() -> void:
 	var half := SIZE.y / 2.0
 	var side := (SIZE.y - GATE_WIDTH) / 2.0
-	_fence(Vector3(SIZE.x / 2.0, 0, -half), Vector2(SIZE.x, FENCE_THICKNESS))
-	_fence(Vector3(SIZE.x / 2.0, 0, half), Vector2(SIZE.x, FENCE_THICKNESS))
-	_fence(Vector3(SIZE.x, 0, 0), Vector2(FENCE_THICKNESS, SIZE.y))
+	Scenery.fence(self, Vector3(SIZE.x / 2.0, 0, -half), Vector2(SIZE.x, FENCE_THICKNESS))
+	Scenery.fence(self, Vector3(SIZE.x / 2.0, 0, half), Vector2(SIZE.x, FENCE_THICKNESS))
+	Scenery.fence(self, Vector3(SIZE.x, 0, 0), Vector2(FENCE_THICKNESS, SIZE.y))
 	for s: float in [-1.0, 1.0]:
-		_fence(Vector3(0, 0, s * (GATE_WIDTH + side) / 2.0), Vector2(FENCE_THICKNESS, side))
+		Scenery.fence(self, Vector3(0, 0, s * (GATE_WIDTH + side) / 2.0), Vector2(FENCE_THICKNESS, side))
 		# Gate leaves hang from each post and stand open, outwards.
 		var leaf := Node3D.new()
 		leaf.position = Vector3(0, 0, s * GATE_WIDTH / 2.0)
@@ -81,16 +80,3 @@ func _build_fences() -> void:
 				Vector3(0.1, FENCE_HEIGHT * 0.8, GATE_WIDTH / 2.0), Color("c98a4b")))
 		_leaves.append(leaf)
 		add_child(leaf)
-
-
-## Solid, but drawn as two rails and posts.
-func _fence(center: Vector3, size: Vector2) -> void:
-	add_child(Blocks.solid(center + Vector3(0, 0.5, 0), Vector3(size.x, 1, size.y), WORLD))
-	for height: float in [0.35, 0.7]:
-		add_child(Blocks.mesh(center + Vector3(0, height, 0), Vector3(size.x, 0.12, size.y), WOOD))
-	var along := Vector3.RIGHT if size.x > size.y else Vector3.BACK
-	var length := maxf(size.x, size.y)
-	var posts := ceili(length / 2.0)
-	for i in posts + 1:
-		var at := center + along * (float(i) / posts - 0.5) * length
-		add_child(Blocks.mesh(at + Vector3(0, FENCE_HEIGHT / 2.0, 0), Vector3(0.25, FENCE_HEIGHT, 0.25), WOOD.darkened(0.15)))

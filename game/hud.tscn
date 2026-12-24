@@ -69,3 +69,8 @@ theme_override_font_sizes/font_size = 24
 custom_minimum_size = Vector2(240, 52)
 theme_override_font_sizes/font_size = 24
 text = "Restart"
+
+[node name="Farm" type="Button" parent="Panel/Box"]
+custom_minimum_size = Vector2(240, 52)
+theme_override_font_sizes/font_size = 24
+text = "Return to farm"

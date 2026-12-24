@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Sheep counter, pause menu and completion screen. Keeps running while the game is paused.
+## Pause menu everywhere, plus the sheep counter and completion screen in a level.
+## Keeps running while the game is paused.
 
 const PAUSED_TEXT := "Paused"
 const COMPLETED_TEXT := "All three sheep are home!"
@@ -12,15 +13,23 @@ var _finished := false
 @onready var title: Label = $Panel/Box/Title
 @onready var main_button: Button = $Panel/Box/Main
 @onready var restart_button: Button = $Panel/Box/Restart
-@onready var _level: HerdingLevel = get_parent()
+@onready var farm_button: Button = $Panel/Box/Farm
+@onready var controls: Label = $Controls
+## Null on the farm.
+@onready var _level := get_parent() as HerdingLevel
 
 
 func _ready() -> void:
-	_show_progress(0, _level.data.sheep_positions.size())
-	_level.progress.connect(_show_progress)
-	_level.completed.connect(_on_completed)
 	main_button.pressed.connect(_on_main_pressed)
-	restart_button.pressed.connect(_level.restart)
+	counter.visible = _level != null
+	restart_button.visible = _level != null
+	farm_button.visible = _level != null
+	if _level:
+		_show_progress(0, _level.data.sheep_positions.size())
+		_level.progress.connect(_show_progress)
+		_level.completed.connect(_on_completed)
+		restart_button.pressed.connect(_level.restart)
+		farm_button.pressed.connect(_level.return_to_farm)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 
@@ -33,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func pause() -> void:
-	if _finished:
+	if _finished or Fade.busy:
 		return
 	get_tree().paused = true
 	_open(PAUSED_TEXT, "Resume")

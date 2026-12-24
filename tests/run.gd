@@ -69,5 +69,7 @@ func _clean_up() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_added.clear()
+	if current_scene:
+		current_scene.queue_free()
 	await physics_frame
 	await physics_frame

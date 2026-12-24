@@ -62,7 +62,7 @@ func test_restart_while_dragging(t) -> void:
 	level.progress.emit(1, 3)
 	level.hud.pause()
 	level.hud.restart_button.pressed.emit()
-	await t.seconds(0.2)
+	await t.seconds(2.0)
 	var fresh: HerdingLevel = t.current_scene
 	t.check(fresh != null and fresh != level, "a new level is running")
 	t.check(not t.paused, "not paused")

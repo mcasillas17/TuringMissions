@@ -36,7 +36,9 @@ static func nearest_row(dir: Vector3, current_row: int) -> int:
 
 func _ready() -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	# Turing uses a depth prepass to keep translucent pencil strokes at the fur tips.
+	if alpha_cut == SpriteBase3D.ALPHA_CUT_DISABLED:
+		alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_make_shadow())
 	if overlay_texture:

@@ -28,6 +28,7 @@ var pen: Pen
 
 @onready var turing: Turing = $Turing
 @onready var camera: FollowCamera = $FollowCamera
+@onready var hud: Hud = $Hud
 
 
 func _ready() -> void:

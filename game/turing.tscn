@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/turing.gd" id="1"]
 [ext_resource type="Script" path="res://game/directional_sprite.gd" id="2"]
-[ext_resource type="Texture2D" path="res://art/placeholder/turing.svg" id="3"]
+[ext_resource type="Texture2D" path="res://art/turing/turing-turnaround.png" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -29,11 +29,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("shape")
 
 [node name="Sprite" type="Sprite3D" parent="."]
-offset = Vector2(0, 82)
-pixel_size = 0.0077
+offset = Vector2(0, 198)
+pixel_size = 0.0032
 texture = ExtResource("3")
 hframes = 4
-vframes = 8
+vframes = 2
 script = ExtResource("2")
 
 [node name="BarkRing" type="MeshInstance3D" parent="."]

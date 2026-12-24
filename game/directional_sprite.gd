@@ -2,8 +2,11 @@ class_name DirectionalSprite
 extends Sprite3D
 ## A camera-facing character sheet: 8 rows (E, SE, S, SW, W, NW, N, NE) by 4 walk drawings.
 ## Column 0 doubles as the standing pose. The lowest drawn pixel sits at the node's origin.
+## A 4 by 2 sheet is a turnaround: one drawing per direction, in the same order, that hops along.
 
 const DRAWINGS_PER_SECOND := 12.0
+const HOPS_PER_SECOND := 4.0
+const HOP_HEIGHT := 0.12
 const SECTOR := PI / 4.0
 const BORDER_MARGIN := deg_to_rad(8.0)
 
@@ -17,6 +20,8 @@ var row := 2
 
 var _time := 0.0
 var _overlay: Sprite3D
+
+@onready var _ground_offset := offset.y
 
 
 ## Row for a ground direction. Keeps the current row until clearly past its border, to avoid flicker.
@@ -55,7 +60,11 @@ func face(dir: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_time = _time + delta if moving else 0.0
-	frame_coords = Vector2i(int(_time * DRAWINGS_PER_SECOND) % hframes, row)
+	if hframes * vframes == 8:
+		frame = row
+		offset.y = _ground_offset + absf(sin(_time * HOPS_PER_SECOND * PI)) * HOP_HEIGHT / pixel_size
+	else:
+		frame_coords = Vector2i(int(_time * DRAWINGS_PER_SECOND) % hframes, row)
 	if _overlay:
 		_overlay.frame = frame
 

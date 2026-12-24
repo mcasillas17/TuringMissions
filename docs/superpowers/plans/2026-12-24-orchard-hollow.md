@@ -17,7 +17,7 @@
 - Speeds: Turing 5 m/s, fleeing sheep 3.5 m/s, startled sheep 5 m/s. Radii: alert 5 m, flee 3.5 m, bark 7 m.
 - Every tuning value is an `@export` or a named constant at the top of its file.
 - Sprites are never mirrored. Characters animate at 12 drawings per second.
-- No file from `references/` is traced, edited into an asset or loaded by the game. Turing's photos never enter the repo.
+- The game never loads files from `references/` directly. Approved GPT art is cut out and copied into `art/`. Images found online are never traced or shipped. Turing's photos never enter the repo.
 - Commit locally on the `orchard-hollow` branch. Do not push.
 
 **Axes:** +x is screen right, +z is towards the camera. The camera looks towards -z.
@@ -325,6 +325,8 @@ func _slip_direction() -> Vector3:
 ---
 
 ### Task 8: Art test
+
+**Outcome (2026-12-24):** built, shown to the user and rejected; the files were removed. Final art now comes from GPT. The steps below are kept as a record. The replacement test puts GPT's approved run cycle into the game first.
 
 Depends only on Task 1. It can run at any point after it.
 

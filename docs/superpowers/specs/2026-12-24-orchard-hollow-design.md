@@ -101,9 +101,9 @@ Turing announces a bark with a signal, and the level passes it to the sheep. The
 - Turing has the richest color and darkest outline. Backgrounds are lighter and looser.
 - Characters animate at about 12 drawings per second while moving smoothly through the world.
 
-### Originality
+### Where the art comes from
 
-All art in the game is original and made for this project. The GPT images and online references are inspiration only: they are not traced, edited into assets or shipped.
+Final art is generated with GPT for this project, following the style rules and markings here, then checked, cut out, aligned and animated for the game. Code-drawn art was tried on 2026-12-24 and rejected. Images found online are inspiration only and are never traced or shipped.
 
 ### Turing's markings
 

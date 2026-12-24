@@ -11,7 +11,7 @@ const WORLD := 1
 const ROCK_AND_WANDER_BARRIER := 16 | 32
 const EDGE := 1.0
 const HEDGE_HEIGHT := 0.6
-const SCENERY_MARGIN := 30.0
+const SCENERY_MARGIN := 90.0
 const CREEK_DEPTH := 0.5
 const TRAIT_SPREAD := 0.25
 const GRASS := Color("a8b84a")
@@ -33,6 +33,7 @@ var pen: Pen
 
 func _ready() -> void:
 	_build_ground()
+	_build_backdrop()
 	_build_openings()
 	_build_pen()
 	for spot in data.trees:
@@ -96,6 +97,27 @@ func _build_ground() -> void:
 	for side: float in [-1.0, 1.0]:
 		_wall(Vector3(middle.x + side * (size.x + EDGE) / 2.0, 0, middle.y), Vector2(EDGE, size.y + 2 * EDGE))
 		_wall(Vector3(middle.x, 0, middle.y + side * (size.y + EDGE) / 2.0), Vector2(size.x + 2 * EDGE, EDGE))
+
+
+## Placeholder hills and a snowy peak, as in the Orchard Hollow concept.
+func _build_backdrop() -> void:
+	var back := data.bounds.position.y - 60.0
+	for hill: Array in [[-55.0, 26.0, 9.0], [-15.0, 32.0, 7.0], [30.0, 30.0, 10.0], [70.0, 28.0, 8.0]]:
+		var mound := SphereMesh.new()
+		mound.radius = hill[1]
+		mound.height = hill[2] * 2.0
+		add_child(Blocks.colored(mound, Vector3(hill[0], 0, back), Color("8fa05a")))
+	for peak: Array in [[22.0, 38.0, 20.0], [-28.0, 34.0, 13.0], [62.0, 34.0, 12.0]]:
+		add_child(_cone(Vector3(peak[0], 0, back - 25.0), peak[1], peak[2], Color("8078b0")))
+	add_child(_cone(Vector3(22.0, 20.0 * 0.62, back - 24.8), 38.0 * 0.385, 20.0 * 0.385, Color("fbf6ec")))
+
+
+func _cone(base: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = radius
+	cone.height = height
+	return Blocks.colored(cone, base + Vector3(0, height / 2.0, 0), color)
 
 
 func _wall(center: Vector3, size: Vector2) -> void:

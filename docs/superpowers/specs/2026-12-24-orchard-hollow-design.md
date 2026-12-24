@@ -21,7 +21,7 @@ Generated levels, stubborn sheep, sorting, the farm, the train, saving, Seattle,
 ## World and camera
 
 - The world is real 3D: ground, creek, fences, bridge and pen have height and collision. Trees and small props are flat drawings standing in it.
-- The camera follows Turing smoothly. It **never orbits**: it always faces the same way, at a fixed downward tilt. Start at about 35 degrees, a little higher than the Orchard Hollow concept (`references/images/orchard-hollow.png`), and tune from there. Tilt, distance and follow speed are adjustable in the editor.
+- The camera follows Turing smoothly. It **never orbits**: it always faces the same way, at a fixed downward tilt. It matches the perspective of the Orchard Hollow concept (`references/images/orchard-hollow.png`), only slightly higher: about 20 degrees, with the horizon and mountains always visible near the top of the screen. Tilt, distance and follow speed are adjustable in the editor.
 - Characters are sprites facing the camera, anchored at their feet, each with a soft shadow on the ground.
 - The renderer changes from Mobile to Forward+.
 

@@ -132,11 +132,23 @@ func test_other_level_works(t) -> void:
 		t.check(progress == [[1, 1]] and completions == 1, "progress %s" % [progress])
 
 
+## The concept art shows sky and mountains near the top of the frame, wherever Turing is.
+func test_horizon_stays_in_view(t) -> void:
+	var level := _level(t)
+	for spot: Vector2 in [level.data.turing_start, Vector2(-19, -15), Vector2(19, 13)]:
+		level.turing.position = Vector3(spot.x, 0, spot.y)
+		await t.seconds(2.0)
+		var view := level.camera.get_viewport().get_visible_rect().size
+		var horizon := level.camera.unproject_position(level.camera.global_position * Vector3(1, 0, 1) + Vector3(0, 0, -5000))
+		var height := horizon.y / view.y
+		t.check(height > 0.08 and height < 0.3, "horizon at %.2f of the screen" % height)
+
+
 func test_camera_never_turns(t) -> void:
 	var level := _level(t)
 	await t.seconds(0.5)
 	var rotation := level.camera.global_rotation
-	t.check(is_equal_approx(rotation.x, deg_to_rad(-35.0)), "tilt %f" % rad_to_deg(rotation.x))
+	t.check(is_equal_approx(rotation.x, deg_to_rad(-20.0)), "tilt %f" % rad_to_deg(rotation.x))
 	var view := level.camera.get_viewport().get_visible_rect()
 	for corner: Array in [["move_right", "move_down"], ["move_left", "move_up"]]:
 		for action: String in corner:

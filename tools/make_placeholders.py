@@ -7,8 +7,8 @@ Rows: E, SE, S, SW, W, NW, N, NE. Columns: 4 walk drawings; the first doubles as
 import math
 import pathlib
 
-CELL, SCALE, GROUND = 192, 130, 150
-TILT = math.radians(35)
+CELL, SCALE, GROUND = 192, 130, 160
+TILT = math.radians(20)
 OUT = pathlib.Path(__file__).parent.parent / "art" / "placeholder"
 INK = "#2b2430"
 

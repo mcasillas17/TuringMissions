@@ -2,8 +2,10 @@ class_name FollowCamera
 extends Camera3D
 ## Follows its target without ever turning, so the drawings always match the view.
 
-@export var tilt_degrees := 35.0
-@export var distance := 14.0
+@export var tilt_degrees := 20.0
+@export var distance := 11.0
+## Looks a little above Turing, which leaves room for the horizon.
+@export var aim_height := 1.0
 @export var follow_speed := 5.0
 
 var target: Node3D
@@ -26,4 +28,4 @@ func _process(delta: float) -> void:
 
 
 func _wanted_position() -> Vector3:
-	return target.get_global_transform_interpolated().origin + basis.z * distance
+	return target.get_global_transform_interpolated().origin + Vector3.UP * aim_height + basis.z * distance

@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Statically typed GDScript. Renderer is Forward+.
-- The camera never orbits. Tilt starts at 35 degrees. Tilt, distance and follow speed are exported.
+- The camera never orbits. Tilt is 20 degrees, matching the concept art, with the horizon always in view. Tilt, distance and follow speed are exported.
 - Speeds: Turing 5 m/s, fleeing sheep 3.5 m/s, startled sheep 5 m/s. Radii: alert 5 m, flee 3.5 m, bark 7 m.
 - Every tuning value is an `@export` or a named constant at the top of its file.
 - Sprites are never mirrored. Characters animate at 12 drawings per second.
@@ -288,7 +288,7 @@ func _slip_direction() -> Vector3:
 ```
 
 - [ ] **Step 3: Run `tests/run.sh orchard`.** Expected: FAIL.
-- [ ] **Step 4: Build the level from data.** Fill in `orchard_1.tres` from the layout table; `herding_level.gd` creates everything in `_ready()` and contains no Orchard-specific positions. The pen is always 8 by 7 m, opening west. The creek is sunk 0.5 m and split into blocking segments around the crossing and bridge. Put layer 5 and layer 6 barriers, 0.2 m thick, at both ends of the bridge and crossing. Trees and fences are simple shapes, with loose wool tufts by the gate and trees kept clear of both routes. Connect `barked` to every sheep, use its index as its seed, and vary `wander_speed`, `wander_wait` and `flock_pull` by up to 25% from that seed. `FollowCamera` exports `tilt_degrees = 35.0`, `distance = 14.0` and `follow_speed = 5.0`.
+- [ ] **Step 4: Build the level from data.** Fill in `orchard_1.tres` from the layout table; `herding_level.gd` creates everything in `_ready()` and contains no Orchard-specific positions. The pen is always 8 by 7 m, opening west. The creek is sunk 0.5 m and split into blocking segments around the crossing and bridge. Put layer 5 and layer 6 barriers, 0.2 m thick, at both ends of the bridge and crossing. Trees and fences are simple shapes, with loose wool tufts by the gate and trees kept clear of both routes. Connect `barked` to every sheep, use its index as its seed, and vary `wander_speed`, `wander_wait` and `flock_pull` by up to 25% from that seed. `FollowCamera` exports `tilt_degrees = 20.0`, `distance = 11.0` and `follow_speed = 5.0`.
 - [ ] **Step 5: Handle completion.** When every sheep is secured: close the gate, set `can_control = false`, then emit `completed`. `restart()` unpauses the tree and reloads the current scene.
 - [ ] **Step 6: Run `tests/run.sh`.** Expected: `ALL PASSED`. If a route fails, fix the driver or the layout, and update the layout table here. Do not weaken a sheep rule to make a route pass.
 - [ ] **Step 7: Look at it.** Run the scene with `--write-movie <scratchpad>/orchard.png --quit-after 60`, open a frame, and confirm the pen, a sheep and Turing are visible from the start.

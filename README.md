@@ -28,7 +28,8 @@ You need [Godot 4.7](https://godotengine.org/download) (the standard version, no
 
 ## What's in the game so far
 
-- The Dream Farm, with a train to ride
+- The Dream Farm, with a train to ride and a pasture where the sheep you rescue come to live
+- Progress that is saved between games
 - Orchard Hollow, the first mission: bring three sheep home, by more than one route
 
 More Orchard levels come next, then Seattle, then a Dream train with generated levels. The [game design](GAME_DESIGN.md) has the full plan.
